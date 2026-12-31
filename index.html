@@ -1,7 +1,647 @@
 <!DOCTYPE html>
-<html>
-<body style="background:purple;color:white;font-size:30px">
-<h1>HELLO LERATONG</h1>
-<button onclick="alert('Button works')">Tap Me</button>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leratong City Deals</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;color:#fff;min-height:100vh;background:radial-gradient(circle at 15% 20%,rgba(236,72,153,.45),transparent 28%),radial-gradient(circle at 85% 10%,rgba(34,211,238,.40),transparent 30%),radial-gradient(circle at 50% 85%,rgba(124,58,237,.50),transparent 38%),radial-gradient(2px 2px at 20px 30px,#fff,transparent),radial-gradient(1.5px 1.5px at 120px 80px,#fff,transparent),radial-gradient(2px 2px at 220px 40px,#a5f3fc,transparent),radial-gradient(1.5px 1.5px at 320px 110px,#fbcfe8,transparent),linear-gradient(160deg,#030014,#12002f 45%,#001827);background-size:auto,auto,auto,180px 180px,240px 240px,300px 300px,260px 260px,auto;background-attachment:fixed}
+header{background:linear-gradient(135deg,rgba(124,58,237,.92),rgba(219,39,119,.88),rgba(8,145,178,.90));color:#fff;padding:22px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 8px 30px rgba(168,85,247,.45);border-bottom:1px solid rgba(255,255,255,.25)}
+header h1{margin:0;font-size:27px;text-shadow:0 0 18px rgba(255,255,255,.65)}
+header p{margin:5px 0 0;opacity:.95}
+.wrap{max-width:520px;margin:auto;padding:14px}
+input,select,textarea{width:100%;padding:13px;border:1px solid rgba(165,243,252,.45);border-radius:12px;font-size:16px;margin:8px 0;background:rgba(10,10,40,.78);color:#fff;outline:none}
+input::placeholder,textarea::placeholder{color:#c4b5fd}
+input:focus,select:focus,textarea:focus{border-color:#22d3ee;box-shadow:0 0 0 3px rgba(34,211,238,.22)}
+select option{color:#111}
+textarea{min-height:90px}
+label{font-size:14px;font-weight:bold;color:#e9d5ff}
+.checkRow{display:flex;align-items:center;gap:10px;background:rgba(24,24,80,.72);border:1px solid rgba(96,165,250,.55);padding:12px;border-radius:12px;margin:8px 0}
+.checkRow input{width:22px;height:22px;margin:0}
+.chips{display:flex;gap:8px;overflow:auto;padding:6px 0}
+.chip{border:1px solid rgba(255,255,255,.25);padding:9px 14px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;white-space:nowrap;cursor:pointer;backdrop-filter:blur(8px)}
+.chip.active{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);color:#fff;border-color:transparent;box-shadow:0 0 16px rgba(236,72,153,.55)}
+.card{background:linear-gradient(145deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.20);border-radius:18px;padding:14px;margin:10px 0;box-shadow:0 10px 28px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);backdrop-filter:blur(12px);overflow:hidden;color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-size:23px;font-weight:bold;color:#67e8f9;text-shadow:0 0 14px rgba(34,211,238,.75)}
+.shop{font-size:13px;color:#ddd6fe}
+.badge{background:rgba(251,191,36,.20);color:#fde68a;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:bold;border:1px solid rgba(251,191,36,.35)}
+.hot{background:rgba(244,63,94,.25);color:#fecdd3;border-color:rgba(244,63,94,.45)}
+.good{background:rgba(34,197,94,.22);color:#bbf7d0;border-color:rgba(34,197,94,.40)}
+.verified{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;border-radius:50%;background:#1877f2;color:#fff;font-size:12px;font-weight:bold;margin-left:5px;vertical-align:middle;box-shadow:0 0 10px rgba(24,119,242,.8)}
+.verifiedText{color:#93c5fd;font-size:13px;font-weight:bold}
+button.add{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);color:#fff;border:0;padding:12px 14px;border-radius:12px;cursor:pointer;width:100%;margin:6px 0;font-size:16px;font-weight:bold;box-shadow:0 6px 20px rgba(139,92,246,.45)}
+button.small{width:auto;padding:10px 14px;font-size:14px}
+button.red{background:linear-gradient(135deg,#e11d48,#9333ea)}
+button.black{background:linear-gradient(135deg,#111827,#312e81);border:1px solid rgba(255,255,255,.25)}
+button.purple{background:linear-gradient(135deg,#7c3aed,#db2777)}
+button.blue{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+nav{position:sticky;bottom:0;background:rgba(5,0,25,.88);display:flex;justify-content:space-around;padding:12px;border-top:1px solid rgba(165,243,252,.30);z-index:50;backdrop-filter:blur(14px)}
+nav button{border:0;background:none;font-size:14px;cursor:pointer;color:#fff;font-weight:bold}
+.hidden{display:none}
+small{color:#c4b5fd}
+footer{text-align:center;padding:20px 14px 90px;color:#c4b5fd;font-size:12px}
+h3{margin:18px 0 6px;color:#fff;text-shadow:0 0 14px rgba(168,85,247,.65)}
+.logo{width:64px;height:64px;border-radius:14px;object-fit:cover;background:#1e1b4b;flex-shrink:0;border:1px solid rgba(255,255,255,.3)}
+.logoFallback{width:64px;height:64px;border-radius:14px;background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold;flex-shrink:0}
+.shopHead{display:flex;gap:12px;align-items:center}
+.profile{margin-top:12px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px;line-height:1.6;font-size:15px}
+.profile a{color:#67e8f9;font-weight:bold;text-decoration:none}
+details summary{cursor:pointer;font-weight:bold;color:#f0abfc;margin-top:10px}
+#logoPreview{width:90px;height:90px;border-radius:16px;object-fit:cover;display:none;margin:8px 0}
+.aiBox{background:rgba(76,29,149,.45);border:1px solid rgba(196,181,253,.45);border-radius:16px;padding:14px;margin:10px 0;line-height:1.6;white-space:pre-wrap;color:#fff}
+.btnRow{display:flex;gap:8px}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-14px -14px 12px}
+.gallery img{width:100%;min-width:100%;height:260px;object-fit:cover;scroll-snap-align:start;background:#1e1b4b}
+.photoCount{font-size:12px;color:#ddd6fe;margin:-6px 0 10px}
+.previewRow{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
+.previewItem{position:relative;flex-shrink:0}
+.previewItem img{width:90px;height:90px;border-radius:12px;object-fit:cover}
+.previewItem button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:#e11d48;color:#fff;font-weight:bold;cursor:pointer}
+.adminThumb{width:54px;height:54px;border-radius:10px;object-fit:cover}
+#chatBtn{position:fixed;left:14px;bottom:78px;z-index:999;background:#25d366;color:#fff;border:0;border-radius:999px;padding:13px 16px;font-size:16px;font-weight:bold;box-shadow:0 4px 14px #0004;cursor:pointer}
+#chatPanel{position:fixed;left:14px;bottom:138px;z-index:999;width:min(340px,calc(100vw - 28px));background:#fff;color:#111;border-radius:18px;box-shadow:0 8px 30px #0005;overflow:hidden;display:none}
+#chatPanel.open{display:block}
+.chatHead{background:#075e54;color:#fff;padding:14px}
+.chatHead b{font-size:17px}
+.chatHead small{color:#d1fae5}
+.chatBody{padding:12px;max-height:300px;overflow-y:auto;background:#ece5dd}
+.chatMsg{background:#fff;color:#111;border-radius:12px;padding:10px;margin:8px 0;line-height:1.5;white-space:pre-wrap;box-shadow:0 1px 2px #0002}
+.chatMsg.me{background:#dcf8c6;margin-left:40px}
+.chatQuick{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:#fff}
+.chatQuick button{border:1px solid #16a34a;color:#16a34a;background:#fff;border-radius:999px;padding:8px 10px;cursor:pointer}
+.chatInputRow{display:flex;gap:6px;padding:10px;background:#fff;border-top:1px solid #eee}
+.chatInputRow input{margin:0;background:#fff;color:#111;border:1px solid #ddd}
+.chatInputRow input::placeholder{color:#888}
+.chatInputRow button{background:#25d366;color:#fff;border:0;border-radius:12px;padding:0 14px;font-weight:bold;cursor:pointer}
+#waAdminBtn{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;font-weight:bold;padding:13px;margin:10px;border-radius:12px}
+</style>
+</head>
+<body>
+<header id="secretHeader">
+  <h1>🛒 Leratong City Deals</h1>
+  <p>Cheapest shop at Leratong City Mall, Kagiso, before you leave home</p>
+</header>
+
+<div class="wrap">
+  <section id="home">
+    <input id="search" placeholder="Search Coke, cold drink, meat, snack...">
+    <div class="chips" id="chips"></div>
+    <h3>🔥 AI Top Deals Today</h3>
+    <div id="aiTop"></div>
+    <h3>Today's Deals</h3>
+    <div id="deals"></div>
+    <h3>Shops</h3>
+    <div id="shopList"></div>
+  </section>
+
+  <section id="aiPage" class="hidden">
+    <h3>🤖 AI Assistant</h3>
+    <p>Try: <b>cheapest coke</b> • <b>chicken under R200</b> • <b>basket R200</b> • <b>best deal</b></p>
+    <input id="aiQuestion" placeholder="Ask AI e.g. cheapest cold drink">
+    <button class="add purple" onclick="askAI()">Ask AI</button>
+    <div id="aiAnswer" class="aiBox">Sharp! Ask me for the cheapest deal.</div>
+    <h3>✍️ AI Facebook Post Writer</h3>
+    <select id="aiDealSelect"></select>
+    <button class="add purple" onclick="writePost()">Write Post</button>
+    <textarea id="aiPost" placeholder="Your post will appear here"></textarea>
+    <button class="add black" onclick="copyPost()">Copy Post</button>
+    <button class="add" onclick="sharePost()">Share on WhatsApp</button>
+  </section>
+
+  <section id="listPage" class="hidden">
+    <h3>My Shopping List</h3>
+    <div id="myList"></div>
+    <h3 id="total"></h3>
+    <button class="add" onclick="shareList()">Share on WhatsApp</button>
+    <button class="add red" onclick="clearList()">Clear List</button>
+  </section>
+
+  <section id="adminPage" class="hidden">
+    <div id="loginBox">
+      <h3>🔐 Admin Login</h3>
+      <label>Phone Number</label>
+      <input id="adminPhone" type="tel" inputmode="tel" placeholder="Admin phone number">
+      <label>PIN</label>
+      <input id="pin" type="password" inputmode="numeric" placeholder="Enter PIN">
+      <button class="add" onclick="login()">Login</button>
+      <button class="add black" onclick="show('home')">Back to Home</button>
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <h3 id="shopFormTitle">➕ Add Shop</h3>
+      <input id="shopName" placeholder="Shop name e.g. Roots">
+      <select id="shopCategory">
+        <option>Grocery</option><option>Salon</option><option>Food</option>
+        <option>Pharmacy</option><option>Clothing</option><option>Butchery</option><option>Other</option>
+      </select>
+      <div class="checkRow">
+        <input id="shopVerified" type="checkbox">
+        <label for="shopVerified">✔ Verified Shop <span class="verifiedText">(blue tick)</span></label>
+      </div>
+      <label>Shop Logo - upload photo</label>
+      <input id="shopLogoFile" type="file" accept="image/*" onchange="previewLogo(event)">
+      <img id="logoPreview">
+      <input id="shopLogoUrl" placeholder="Or paste logo link https://...">
+      <label>Shop Profile Details</label>
+      <textarea id="shopAbout" placeholder="About shop"></textarea>
+      <input id="shopHours" placeholder="Opening hours e.g. Mon-Sat 8am-7pm">
+      <input id="shopLocation" placeholder="Location e.g. Next to Shoprite">
+      <input id="shopPhone" placeholder="Phone">
+      <input id="shopWhatsApp" placeholder="WhatsApp e.g. 0712345678">
+      <input id="shopFacebook" placeholder="Facebook link">
+      <button class="add" id="saveShopBtn" onclick="saveShop()">Add Shop</button>
+      <button class="add black hidden" id="cancelEditBtn" onclick="cancelEdit()">Cancel Edit</button>
+
+      <h3>➕ Add Deal</h3>
+      <input id="dealItem" placeholder="Item e.g. Coca-Cola 2 x 2L">
+      <select id="dealShop"></select>
+      <input id="dealPrice" type="number" step="0.01" placeholder="Price e.g. 49">
+      <input id="dealWas" type="number" step="0.01" placeholder="Was price e.g. 64">
+      <input id="dealEnds" placeholder="Ends e.g. 3 Jan">
+      <label>Deal Photos - up to 5 photos</label>
+      <input id="dealPhotoFiles" type="file" accept="image/*" multiple onchange="previewDealPhotos(event)">
+      <div id="dealPhotoPreview" class="previewRow"></div>
+      <small id="dealPhotoCount">0 / 5 photos selected</small>
+      <button class="add" onclick="addDeal()">Publish Deal</button>
+
+      <h3>🗑️ Manage Deals</h3>
+      <div id="adminDeals"></div>
+      <h3>✏️ Manage Shops</h3>
+      <div id="adminShops"></div>
+      <button class="add black" onclick="resetData()">Reset to Original Deals</button>
+      <button class="add red" onclick="logout()">Logout</button>
+    </div>
+  </section>
+</div>
+
+<footer>
+  Leratong City Deals<br>
+  Independent shopper page. Not affiliated with Leratong City Mall.<br>
+  Prices can change in-store, please check before you buy.
+</footer>
+
+<nav>
+  <button onclick="show('home')">🏠 Home</button>
+  <button onclick="show('aiPage')">🤖 AI</button>
+  <button onclick="show('listPage')">📝 List (<span id="count">0</span>)</button>
+</nav>
+
+<button id="chatBtn" onclick="toggleChat()">💬 Chat</button>
+
+<div id="chatPanel">
+  <div class="chatHead">
+    <b>🤖 Leratong City Deals</b><br>
+    <small>AI assistant • Admin on WhatsApp</small>
+  </div>
+  <div class="chatBody" id="chatBody">
+    <div class="chatMsg">Sharp! 👋 Ask me for the cheapest deal, or tap below to talk to admin on WhatsApp.</div>
+  </div>
+  <div class="chatQuick">
+    <button onclick="quickChat('cheapest coke')">Cheapest Coke</button>
+    <button onclick="quickChat('basket R200')">Basket R200</button>
+    <button onclick="quickChat('best deal')">Best Deal</button>
+    <button onclick="quickChat('I want to post my shop deal')">Post My Deal</button>
+  </div>
+  <div class="chatInputRow">
+    <input id="chatInput" placeholder="Type message..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()">Send</button>
+  </div>
+  <a id="waAdminBtn" href="#" target="_blank">📲 Talk to Admin on WhatsApp</a>
+</div>
+
+<script>
+const ADMIN_PHONE="0789313677";
+const ADMIN_PIN="199011";
+const ADMIN_WHATSAPP="27789313670";
+let uploadedLogo="",uploadedDealPhotos=[],editingShopIndex=-1;
+let secretTaps=0,secretTimer=null;
+let lastChatMessage="Hello Admin, I need help with Leratong City Deals";
+
+document.getElementById("secretHeader").addEventListener("click",function(){
+ secretTaps++;clearTimeout(secretTimer);
+ secretTimer=setTimeout(()=>{secretTaps=0;},2000);
+ if(secretTaps>=5){secretTaps=0;show("adminPage");}
+});
+if(new URLSearchParams(location.search).get("admin")==="1")setTimeout(()=>show("adminPage"),100);
+
+const DEFAULT_SHOPS=[
+ {name:"Boxer",category:"Grocery",verified:false,logo:"",about:"",hours:"",location:"",phone:"",whatsapp:"",facebook:""},
+ {name:"Shoprite",category:"Grocery",verified:false,logo:"",about:"",hours:"",location:"",phone:"",whatsapp:"",facebook:""},
+ {name:"Pick n Pay",category:"Grocery",verified:false,logo:"",about:"",hours:"",location:"",phone:"",whatsapp:"",facebook:""},
+ {name:"Steers",category:"Food",verified:false,logo:"",about:"",hours:"",location:"",phone:"",whatsapp:"",facebook:""}
+];
+const DEFAULT_DEALS=[
+ {item:"Coca-Cola 2 x 2L",shop:"Boxer",price:49,was:64,ends:"3 Jan",photos:[]},
+ {item:"Coca-Cola 2 x 2L",shop:"Shoprite",price:50,was:62,ends:"3 Jan",photos:[]},
+ {item:"Coca-Cola 2L",shop:"Pick n Pay",price:46,was:52,ends:"3 Jan",photos:[]},
+ {item:"Ultra Mel Custard 1kg",shop:"Shoprite",price:22.99,was:32.99,ends:"3 Jan",photos:[]},
+ {item:"Ultra Mel Custard 1kg",shop:"Boxer",price:25.99,was:34.99,ends:"3 Jan",photos:[]},
+ {item:"Simba Chips 3 x 120g",shop:"Boxer",price:50,was:66,ends:"3 Jan",photos:[]},
+ {item:"Frozen Chicken Portions 5kg",shop:"Shoprite",price:199.99,was:249.99,ends:"3 Jan",photos:[]},
+ {item:"5 Whole Chickens",shop:"Boxer",price:299.99,was:399.99,ends:"3 Jan",photos:[]},
+ {item:"Nola Mayonnaise 750g",shop:"Pick n Pay",price:38,was:49.99,ends:"3 Jan",photos:[]},
+ {item:"Steers 2 Burgers Wacky Wednesday",shop:"Steers",price:69.90,was:119.90,ends:"Wednesday",photos:[]}
+];
+
+let shopsData=JSON.parse(localStorage.getItem("lcdShops")||"null")||DEFAULT_SHOPS;
+let dealsData=JSON.parse(localStorage.getItem("lcdDeals")||"null")||DEFAULT_DEALS;
+let myList=JSON.parse(localStorage.getItem("leratongList")||"[]");
+let shopFilter="All",isAdmin=false;
+
+const SYNONYMS={
+ "cold drink":["coca","coke","cola"],"drink":["coca","coke","cola"],
+ "meat":["chicken"],"snack":["simba","chips"],"chips":["simba","chips"],
+ "dessert":["custard","ultra"],"burger":["steers","burger"],
+ "food":["steers","burger","chicken"],"sauce":["mayonnaise","nola"]
+};
+
+function saveAll(){
+ try{
+  localStorage.setItem("lcdShops",JSON.stringify(shopsData));
+  localStorage.setItem("lcdDeals",JSON.stringify(dealsData));
+  localStorage.setItem("leratongList",JSON.stringify(myList));
+  return true;
+ }catch(e){alert("Storage full. Delete old deals with photos or use fewer photos.");return false;}
+}
+function discount(d){return d.was>d.price?Math.round((d.was-d.price)/d.was*100):0;}
+function dealBadge(d){
+ const p=discount(d);
+ if(p>=30)return `<span class="badge hot">🔥 HOT DEAL ${p}% OFF</span>`;
+ if(p>=15)return `<span class="badge good">✅ GOOD DEAL ${p}% OFF</span>`;
+ return `<span class="badge">${p}% OFF</span>`;
+}
+function verifiedBadge(s){return s.verified?`<span class="verified" title="Verified Shop">✓</span>`:"";}
+function findShop(name){return shopsData.find(s=>s.name===name)||{name:name,verified:false};}
+function matchesSearch(d,q){
+ if(!q)return true;
+ const text=(d.item+" "+d.shop).toLowerCase();
+ if(text.includes(q))return true;
+ for(const key in SYNONYMS)if(q.includes(key)&&SYNONYMS[key].some(w=>text.includes(w)))return true;
+ return q.split(" ").some(w=>w.length>2&&text.includes(w));
+}
+function resizeImage(file,maxSize,callback){
+ const reader=new FileReader();
+ reader.onload=e=>{
+  const img=new Image();
+  img.onload=()=>{
+   const scale=Math.min(1,maxSize/Math.max(img.width,img.height));
+   const canvas=document.createElement("canvas");
+   canvas.width=Math.round(img.width*scale);
+   canvas.height=Math.round(img.height*scale);
+   canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+   callback(canvas.toDataURL("image/jpeg",0.75));
+  };
+  img.src=e.target.result;
+ };
+ reader.readAsDataURL(file);
+}
+function previewLogo(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ resizeImage(file,300,data=>{
+  uploadedLogo=data;
+  const p=document.getElementById("logoPreview");
+  p.src=data;p.style.display="block";
+ });
+}
+function previewDealPhotos(event){
+ const files=[...event.target.files];
+ if(!files.length)return;
+ const space=5-uploadedDealPhotos.length;
+ if(space<=0)return alert("Maximum 5 photos per deal");
+ if(files.length>space)alert("Only "+space+" more photo(s) allowed. Maximum is 5.");
+ files.slice(0,space).forEach(file=>{
+  resizeImage(file,700,data=>{
+   if(uploadedDealPhotos.length<5){uploadedDealPhotos.push(data);renderDealPhotoPreview();}
+  });
+ });
+ event.target.value="";
+}
+function renderDealPhotoPreview(){
+ document.getElementById("dealPhotoPreview").innerHTML=uploadedDealPhotos.map((p,i)=>`
+  <div class="previewItem"><img src="${p}"><button onclick="removeDealPhoto(${i})">×</button></div>`).join("");
+ document.getElementById("dealPhotoCount").textContent=uploadedDealPhotos.length+" / 5 photos selected";
+}
+function removeDealPhoto(i){uploadedDealPhotos.splice(i,1);renderDealPhotoPreview();}
+function clearDealPhotos(){uploadedDealPhotos=[];renderDealPhotoPreview();}
+
+function renderChips(){
+ const names=["All",...shopsData.map(s=>s.name)];
+ document.getElementById("chips").innerHTML=names.map(s=>
+  `<button class="chip ${s===shopFilter?'active':''}" onclick="setShop('${s.replace(/'/g,"\\'")}')">${s}</button>`).join("");
+ document.getElementById("dealShop").innerHTML=shopsData.map(s=>`<option>${s.name}</option>`).join("");
+ document.getElementById("aiDealSelect").innerHTML=dealsData.map((d,i)=>
+  `<option value="${i}">${d.item} - ${d.shop} R${Number(d.price).toFixed(2)}</option>`).join("");
+}
+function setShop(s){shopFilter=s;render();}
+function shopLogoHtml(s){
+ return s.logo?`<img class="logo" src="${s.logo}">`
+              :`<div class="logoFallback">${s.name.charAt(0).toUpperCase()}</div>`;
+}
+function dealPhotosHtml(d){
+ const photos=d.photos||[];
+ if(!photos.length)return "";
+ return `<div class="gallery">${photos.map(p=>`<img src="${p}" alt="${d.item}">`).join("")}</div>
+ <div class="photoCount">📸 ${photos.length} photo${photos.length>1?"s - swipe to see more":""}</div>`;
+}
+function dealCard(d,cheapest){
+ const s=findShop(d.shop);
+ const cleanDeal={item:d.item,shop:d.shop,price:d.price,was:d.was,ends:d.ends};
+ return `<div class="card">${dealPhotosHtml(d)}<div class="row">
+  <div><b>${d.item}</b><br><span class="shop">${d.shop}${verifiedBadge(s)} • Ends ${d.ends}</span><br>
+  ${dealBadge(d)} ${cheapest?'<span class="badge">CHEAPEST</span>':''}</div>
+  <div style="text-align:right"><div class="price">R${Number(d.price).toFixed(2)}</div>
+  <small><s>R${Number(d.was).toFixed(2)}</s> Save R${(d.was-d.price).toFixed(2)}</small></div>
+ </div><br><button class="add small" onclick='addToList(${JSON.stringify(cleanDeal)})'>+ Add to List</button></div>`;
+}
+function render(){
+ renderChips();
+ const q=document.getElementById("search").value.toLowerCase().trim();
+ const top=[...dealsData].sort((a,b)=>discount(b)-discount(a)).slice(0,3);
+ document.getElementById("aiTop").innerHTML=top.map(d=>dealCard(d,false)).join("");
+ let items=dealsData.filter(d=>shopFilter==="All"||d.shop===shopFilter)
+  .filter(d=>matchesSearch(d,q)).sort((a,b)=>a.price-b.price);
+ document.getElementById("deals").innerHTML=items.length
+  ?items.map((d,i)=>dealCard(d,i===0&&q)).join("")
+  :"<p>No deals found. Try cold drink, meat or snack.</p>";
+ document.getElementById("shopList").innerHTML=shopsData.map(s=>`
+  <div class="card">
+   <div class="shopHead">${shopLogoHtml(s)}
+   <div><b>${s.name}</b>${verifiedBadge(s)}<br>
+   <span class="shop">${s.category}${s.location?" • "+s.location:""}</span>
+   ${s.verified?`<br><span class="verifiedText">Verified Shop</span>`:""}
+   </div></div>
+   <details><summary>View Shop Profile</summary><div class="profile">
+    ${s.about?`<p>${s.about}</p>`:""}
+    ${s.hours?`🕒 ${s.hours}<br>`:""}
+    ${s.location?`📍 ${s.location}, Leratong City Mall<br>`:""}
+    ${s.phone?`📞 <a href="tel:${s.phone}">${s.phone}</a><br>`:""}
+    ${s.whatsapp?`📲 <a href="https://wa.me/27${s.whatsapp.replace(/^0/,"")}" target="_blank">WhatsApp Shop</a><br>`:""}
+    ${s.facebook?`👍 <a href="${s.facebook}" target="_blank">Facebook Page</a><br>`:""}
+    ${!s.about&&!s.hours&&!s.phone&&!s.whatsapp?"Profile details coming soon.":""}
+   </div></details>
+  </div>`).join("");
+ renderList();renderAdmin();
+}
+function askAI(){
+ const q=document.getElementById("aiQuestion").value.toLowerCase().trim();
+ const box=document.getElementById("aiAnswer");
+ if(!q){box.textContent="Ask me e.g. cheapest coke, or basket R200";return;}
+ box.textContent=aiReply(q);
+}
+function aiReply(q){
+ q=q.toLowerCase();
+ if(q.includes("post")||q.includes("advertise")||q.includes("my shop")){
+  return "Sharp! To post your shop deal, tap Talk to Admin on WhatsApp in the green Chat button. Send shop name, item, price and up to 5 photos.";
+ }
+ const moneyMatch=q.match(/r?\s?(\d+)/);
+ const budget=moneyMatch?parseFloat(moneyMatch[1]):null;
+ if(q.includes("basket")||q.includes("groceries")){
+  const limit=budget||200;let total=0,picked=[];
+  [...dealsData].sort((a,b)=>discount(b)-discount(a)).forEach(d=>{
+   if(total+Number(d.price)<=limit&&!picked.some(p=>p.item===d.item)){picked.push(d);total+=Number(d.price);}
+  });
+  return `🧺 AI Basket under R${limit}:\n`+
+   picked.map(d=>`• ${d.item} (${d.shop}) R${Number(d.price).toFixed(2)}`).join("\n")+
+   `\nTotal: R${total.toFixed(2)}\nYou save: R${picked.reduce((s,d)=>s+(d.was-d.price),0).toFixed(2)}`;
+ }
+ if(q.includes("best")||q.includes("hot")){
+  const d=[...dealsData].sort((a,b)=>discount(b)-discount(a))[0];
+  return `🔥 Best deal today:\n${d.item} at ${d.shop} for R${Number(d.price).toFixed(2)}\nWas R${Number(d.was).toFixed(2)}, you save ${discount(d)}%. Ends ${d.ends}.`;
+ }
+ let results=dealsData.filter(d=>matchesSearch(d,q)).sort((a,b)=>a.price-b.price);
+ if(budget&&(q.includes("under")||q.includes("below")))results=results.filter(d=>d.price<=budget);
+ if(!results.length)return "I can help with cheapest coke, chicken, chips, basket R200, or posting your shop deal. For other help, talk to admin on WhatsApp.";
+ const best=results[0];
+ return `🤖 Cheapest is ${best.item} at ${best.shop}: R${Number(best.price).toFixed(2)} (was R${Number(best.was).toFixed(2)}, ${discount(best)}% off, ends ${best.ends}).\n`+
+  results.map(d=>`• ${d.shop}: R${Number(d.price).toFixed(2)}`).join("\n");
+}
+function writePost(){
+ const d=dealsData[document.getElementById("aiDealSelect").value];
+ if(!d)return;
+ document.getElementById("aiPost").value=
+`🚨 LERATONG CITY DEAL 🚨
+
+${d.item}
+📍 ${d.shop}, Leratong City Mall
+💰 ONLY R${Number(d.price).toFixed(2)} (was R${Number(d.was).toFixed(2)})
+🔥 Save R${(d.was-d.price).toFixed(2)} (${discount(d)}% OFF)
+⏰ Ends ${d.ends}
+
+Kagiso, Tshepisong, Azaadville, don't waste taxi money. Check the cheapest shop before you leave home 👇
+
+Follow Leratong City Deals for daily specials.
+Tag someone who needs this!
+
+#LeratongCity #Kagiso #LeratongCityDeals #${d.shop.replace(/\s/g,"")}`;
+}
+function copyPost(){
+ const t=document.getElementById("aiPost");
+ t.select();document.execCommand("copy");
+ alert("Post copied. Paste it on Facebook and add the deal photos.");
+}
+function sharePost(){window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("aiPost").value));}
+
+function addToList(deal){myList.push(deal);saveAll();renderList();alert(deal.item+" added");}
+function removeItem(i){myList.splice(i,1);saveAll();renderList();}
+function clearList(){myList=[];saveAll();renderList();}
+function renderList(){
+ document.getElementById("count").textContent=myList.length;
+ document.getElementById("myList").innerHTML=myList.length?myList.map((d,i)=>`
+  <div class="card"><div class="row">
+  <div><b>${d.item}</b><br><span class="shop">${d.shop}</span></div>
+  <div><b>R${Number(d.price).toFixed(2)}</b><br><button onclick="removeItem(${i})">Remove</button></div>
+  </div></div>`).join(""):"<p>Your list is empty.</p>";
+ document.getElementById("total").textContent="Total: R"+myList.reduce((s,d)=>s+Number(d.price),0).toFixed(2);
+}
+function shareList(){
+ const text="My Leratong City Deals List:\n"+myList.map(d=>`- ${d.item} (${d.shop}) R${Number(d.price).toFixed(2)}`).join("\n");
+ window.open("https://wa.me/?text="+encodeURIComponent(text));
+}
+function show(id){
+ ["home","aiPage","listPage","adminPage"].forEach(p=>document.getElementById(p).classList.toggle("hidden",p!==id));
+ window.scrollTo(0,0);
+}
+function cleanPhone(p){
+ p=p.replace(/\D/g,"");
+ if(p.startsWith("27")&&p.length===11)p="0"+p.slice(2);
+ return p;
+}
+function login(){
+ const phone=cleanPhone(document.getElementById("adminPhone").value);
+ const pin=document.getElementById("pin").value.trim();
+ if(phone===ADMIN_PHONE&&pin===ADMIN_PIN){
+  isAdmin=true;
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("adminBox").classList.remove("hidden");
+  render();
+ }else alert("Wrong phone number or PIN");
+}
+function logout(){
+ isAdmin=false;
+ document.getElementById("pin").value="";
+ document.getElementById("adminPhone").value="";
+ document.getElementById("loginBox").classList.remove("hidden");
+ document.getElementById("adminBox").classList.add("hidden");
+ show("home");
+}
+function clearShopForm(){
+ ["shopName","shopLogoUrl","shopAbout","shopHours","shopLocation","shopPhone","shopWhatsApp","shopFacebook"]
+  .forEach(id=>document.getElementById(id).value="");
+ document.getElementById("shopVerified").checked=false;
+ document.getElementById("shopLogoFile").value="";
+ document.getElementById("logoPreview").style.display="none";
+ uploadedLogo="";editingShopIndex=-1;
+ document.getElementById("shopFormTitle").textContent="➕ Add Shop";
+ document.getElementById("saveShopBtn").textContent="Add Shop";
+ document.getElementById("cancelEditBtn").classList.add("hidden");
+}
+function editShop(i){
+ const s=shopsData[i];editingShopIndex=i;
+ document.getElementById("shopFormTitle").textContent="✏️ Edit Shop: "+s.name;
+ document.getElementById("saveShopBtn").textContent="Save Changes";
+ document.getElementById("cancelEditBtn").classList.remove("hidden");
+ document.getElementById("shopName").value=s.name||"";
+ document.getElementById("shopCategory").value=s.category||"Other";
+ document.getElementById("shopVerified").checked=!!s.verified;
+ document.getElementById("shopAbout").value=s.about||"";
+ document.getElementById("shopHours").value=s.hours||"";
+ document.getElementById("shopLocation").value=s.location||"";
+ document.getElementById("shopPhone").value=s.phone||"";
+ document.getElementById("shopWhatsApp").value=s.whatsapp||"";
+ document.getElementById("shopFacebook").value=s.facebook||"";
+ if(s.logo&&s.logo.startsWith("data:")){
+  uploadedLogo=s.logo;document.getElementById("shopLogoUrl").value="";
+  const p=document.getElementById("logoPreview");p.src=s.logo;p.style.display="block";
+ }else{
+  uploadedLogo="";document.getElementById("shopLogoUrl").value=s.logo||"";
+  document.getElementById("logoPreview").style.display=s.logo?"block":"none";
+  if(s.logo)document.getElementById("logoPreview").src=s.logo;
+ }
+ show("adminPage");document.getElementById("shopName").focus();
+}
+function cancelEdit(){clearShopForm();}
+function saveShop(){
+ const name=document.getElementById("shopName").value.trim();
+ if(!name)return alert("Enter shop name");
+ if(shopsData.some((s,i)=>i!==editingShopIndex&&s.name.toLowerCase()===name.toLowerCase()))
+  return alert("Shop already exists");
+ const shop={
+  name:name,category:document.getElementById("shopCategory").value,
+  verified:document.getElementById("shopVerified").checked,
+  logo:uploadedLogo||document.getElementById("shopLogoUrl").value.trim(),
+  about:document.getElementById("shopAbout").value.trim(),
+  hours:document.getElementById("shopHours").value.trim(),
+  location:document.getElementById("shopLocation").value.trim(),
+  phone:document.getElementById("shopPhone").value.trim(),
+  whatsapp:document.getElementById("shopWhatsApp").value.trim(),
+  facebook:document.getElementById("shopFacebook").value.trim()
+ };
+ if(editingShopIndex>=0){
+  const oldName=shopsData[editingShopIndex].name;
+  shopsData[editingShopIndex]=shop;
+  if(oldName!==name){
+   dealsData.forEach(d=>{if(d.shop===oldName)d.shop=name;});
+   if(shopFilter===oldName)shopFilter=name;
+  }
+  alert(name+" profile updated");
+ }else{
+  shopsData.push(shop);
+  alert(name+" added"+(shop.verified?" with blue tick ✔":""));
+ }
+ saveAll();clearShopForm();render();
+}
+function addDeal(){
+ const item=document.getElementById("dealItem").value.trim();
+ const price=parseFloat(document.getElementById("dealPrice").value);
+ const was=parseFloat(document.getElementById("dealWas").value)||price;
+ if(!item||!price)return alert("Enter item and price");
+ dealsData.unshift({
+  item:item,shop:document.getElementById("dealShop").value,
+  price:price,was:was,
+  ends:document.getElementById("dealEnds").value.trim()||"Soon",
+  photos:[...uploadedDealPhotos]
+ });
+ if(!saveAll()){dealsData.shift();return;}
+ render();
+ ["dealItem","dealPrice","dealWas","dealEnds"].forEach(id=>document.getElementById(id).value="");
+ const count=dealsData[0].photos.length;
+ clearDealPhotos();
+ alert("Deal published with "+count+" photo(s)");
+ show("home");
+}
+function deleteDeal(i){if(confirm("Delete this deal?")){dealsData.splice(i,1);saveAll();render();}}
+function deleteShop(i){
+ const name=shopsData[i].name;
+ if(confirm("Delete "+name+"?")){
+  shopsData.splice(i,1);
+  if(shopFilter===name)shopFilter="All";
+  if(editingShopIndex===i)clearShopForm();
+  saveAll();render();
+ }
+}
+function renderAdmin(){
+ if(!isAdmin)return;
+ document.getElementById("adminDeals").innerHTML=dealsData.map((d,i)=>`
+  <div class="card"><div class="row">
+  <div class="shopHead">
+   ${(d.photos&&d.photos.length)?`<img class="adminThumb" src="${d.photos[0]}">`:""}
+   <div><b>${d.item}</b><br><span class="shop">${d.shop} • R${Number(d.price).toFixed(2)} • ${(d.photos||[]).length} photo(s)</span></div>
+  </div>
+  <button onclick="deleteDeal(${i})">Delete</button></div></div>`).join("");
+ document.getElementById("adminShops").innerHTML=shopsData.map((s,i)=>`
+  <div class="card">
+   <div class="shopHead">${shopLogoHtml(s)}
+   <div><b>${s.name}</b>${verifiedBadge(s)}<br><span class="shop">${s.category}</span></div></div>
+   <div class="btnRow" style="margin-top:10px">
+    <button class="add small blue" onclick="editShop(${i})">✏️ Edit Profile</button>
+    <button class="add small red" onclick="deleteShop(${i})">Delete</button>
+   </div></div>`).join("");
+}
+function resetData(){
+ if(confirm("Reset all shops and deals?")){
+  shopsData=DEFAULT_SHOPS;dealsData=DEFAULT_DEALS;shopFilter="All";
+  clearShopForm();clearDealPhotos();saveAll();render();alert("Reset done");
+ }
+}
+function updateWhatsAppLink(){
+ document.getElementById("waAdminBtn").href=
+  "https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(lastChatMessage);
+}
+function toggleChat(){
+ document.getElementById("chatPanel").classList.toggle("open");
+ updateWhatsAppLink();
+}
+function addChat(text,me){
+ const div=document.createElement("div");
+ div.className="chatMsg"+(me?" me":"");
+ div.textContent=text;
+ const body=document.getElementById("chatBody");
+ body.appendChild(div);
+ body.scrollTop=body.scrollHeight;
+}
+function sendChat(){
+ const input=document.getElementById("chatInput");
+ const text=input.value.trim();
+ if(!text)return;
+ addChat(text,true);
+ lastChatMessage="Hello Admin, "+text;
+ updateWhatsAppLink();
+ input.value="";
+ setTimeout(()=>addChat(aiReply(text),false),400);
+}
+function quickChat(text){
+ addChat(text,true);
+ lastChatMessage="Hello Admin, "+text;
+ updateWhatsAppLink();
+ setTimeout(()=>addChat(aiReply(text),false),400);
+}
+document.getElementById("search").addEventListener("input",render);
+render();
+renderDealPhotoPreview();
+updateWhatsAppLink();
+</script>
 </body>
 </html>
