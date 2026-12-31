@@ -122,3 +122,110 @@ nav button{background:none;border:0;color:#fff;font-weight:bold;font-size:12px}
 </div>
 <a id="waBtn" target="_blank" style="display:block;background:#25d366;color:#fff;text-align:center;padding:13px;margin:10px;border-radius:12px;text-decoration:none;font-weight:bold">Talk to Admin on WhatsApp</a>
 </div>
+<script>
+function auctionStatus(){
+ var n=new Date(),d=n.getDay(),h=n.getHours();
+ var open=(d==4||d==6)&&h>=9&&h<18;
+ var next=open?"Closes today 6pm":((d==4||d==6)&&h<9?"Opens today 9am":(d==4||d==5?"Next Saturday 9am":"Next Thursday 9am"));
+ return{open:open,next:next};
+}
+function placeBid(i){
+ if(!session){alert("Login first, approved clients only");show("authPage");return;}
+ if(session.role=="shop")return alert("Shops cannot bid");
+ var a=auctions[i],cur=Number(a.current||a.start),min=a.current?cur+10:cur;
+ var bid=parseFloat(prompt("Bid minimum R"+min,min));
+ if(!bid||bid<min)return alert("Minimum R"+min);
+ window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("AUCTION BID\n"+a.item+"\n"+a.shop+"\nBid R"+bid+"\n"+session.name+" "+session.phone));
+}
+function addAuction(){
+ var item=el("aItem").value.trim(),start=parseFloat(el("aStart").value);
+ if(!item||!start)return alert("Enter item and price");
+ auctions.unshift({item:item,shop:el("aShop").value,start:start,current:parseFloat(el("aCurrent").value)||0,desc:""});
+ save();render();show("auctionPage");
+}
+function updateBid(i){var b=parseFloat(prompt("Highest bid"));if(b){auctions[i].current=b;save();render();}}
+function deleteAuction(i){auctions.splice(i,1);save();render();}
+function addShop(){
+ var n=el("sName").value.trim();if(!n)return alert("Shop name");
+ shops.push({name:n,verified:el("sVerified").checked});save();render();alert("Shop added");
+}
+function addDeal(){
+ var item=el("dItem").value.trim(),price=parseFloat(el("dPrice").value);
+ if(!item||!price)return alert("Item and price");
+ deals.unshift({item:item,shop:el("dShop").value,price:price,was:parseFloat(el("dWas").value)||price,ends:el("dEnds").value||"Soon"});
+ save();render();show("home");
+}
+function deleteDeal(i){deals.splice(i,1);save();render();}
+function setShop(s){shopFilter=s;render();}
+function findShop(n){for(var i=0;i<shops.length;i++)if(shops[i].name==n)return shops[i];return{};}
+function render(){
+ el("userBar").textContent=session?session.name+" ("+session.role+")":"Not logged in";
+ var i,h="",names=["All"];
+ for(i=0;i<shops.length;i++)names.push(shops[i].name);
+ for(i=0;i<names.length;i++)h+='<button class="chip '+(names[i]==shopFilter?'active':'')+'" onclick="setShop(\''+names[i]+'\')">'+names[i]+'</button>';
+ el("chips").innerHTML=h;
+ var opts="";for(i=0;i<shops.length;i++)opts+="<option>"+shops[i].name+"</option>";
+ el("aShop").innerHTML=opts;el("dShop").innerHTML=opts;
+ var s=auctionStatus();
+ var banner="<h2>🔨 AUCTION</h2><b>"+(s.open?"OPEN NOW":"CLOSED")+"</b><p>Thu & Sat 9am-6pm<br>"+s.next+"</p>";
+ el("banner1").innerHTML=banner;el("banner2").innerHTML=banner;
+ h="";
+ for(i=0;i<auctions.length;i++){
+  var a=auctions[i],cur=Number(a.current||a.start);
+  h+='<div class="card"><b>'+a.item+'</b><br><span class="shop">'+a.shop+'</span><p>Highest bid</p><div class="bid">R'+cur.toFixed(2)+'</div>';
+  h+='<button class="add gold" '+(s.open?'':'disabled')+' onclick="placeBid('+i+')">Place Bid</button></div>';
+ }
+ el("auctionList").innerHTML=h||"<p>No auction items yet</p>";
+ var q=el("search").value.toLowerCase();
+ h="";
+ for(i=0;i<deals.length;i++){
+  var d=deals[i];
+  if(shopFilter!="All"&&d.shop!=shopFilter)continue;
+  if(q&&(d.item+" "+d.shop).toLowerCase().indexOf(q)<0&&!(q.indexOf("drink")>-1&&d.item.indexOf("Coca")>-1))continue;
+  h+='<div class="card"><b>'+d.item+'</b><br><span class="shop">'+d.shop+(findShop(d.shop).verified?' <span class="verified">✓</span>':'')+' Ends '+d.ends+'</span><div class="price">R'+Number(d.price).toFixed(2)+'</div><small>Was R'+Number(d.was).toFixed(2)+'</small></div>';
+ }
+ el("deals").innerHTML=h||"<p>No deals</p>";
+ h="";
+ for(i=0;i<shops.length;i++)h+='<div class="card"><b>'+shops[i].name+'</b>'+(shops[i].verified?' <span class="verified">✓</span>':'')+'</div>';
+ el("shopList").innerHTML=h;
+ el("authForms").classList.toggle("hidden",!!session);
+ el("dashboard").classList.toggle("hidden",!session||session.role=="admin");
+ if(session&&session.role!="admin"){
+  el("dashTitle").textContent="Welcome "+session.name;
+  el("dashInfo").textContent=session.role+" "+(session.shopName||"");
+  el("clientDash").classList.toggle("hidden",session.role!="client");
+  el("shopDash").classList.toggle("hidden",session.role!="shop");
+ }
+ if(session&&session.role=="admin"){
+  h="";for(i=0;i<users.length;i++)if(users[i].status=="pending")
+   h+='<div class="card"><b>'+users[i].name+'</b> '+users[i].role+' '+(users[i].shopName||"")+'<br>'+users[i].phone+'<br><button class="add small green" onclick="approveUser('+i+')">Approve</button> <button class="add small red" onclick="rejectUser('+i+')">Reject</button></div>';
+  el("pendingUsers").innerHTML=h||"<p>None</p>";
+  h="";for(i=0;i<pending.length;i++)
+   h+='<div class="card"><b>'+pending[i].type+': '+pending[i].item+'</b><br>'+pending[i].shop+' R'+pending[i].price+'<br><button class="add small green" onclick="approvePost('+i+')">Approve</button> <button class="add small red" onclick="rejectPost('+i+')">Reject</button></div>';
+  el("pendingPosts").innerHTML=h||"<p>None</p>";
+  h="";for(i=0;i<users.length;i++)if(users[i].status=="approved")
+   h+='<div class="card">'+users[i].name+' '+users[i].role+' '+users[i].phone+'</div>';
+  el("approvedUsers").innerHTML=h||"<p>None</p>";
+  h="";for(i=0;i<auctions.length;i++)
+   h+='<div class="card">'+auctions[i].item+' <button onclick="updateBid('+i+')">Update Bid</button> <button onclick="deleteAuction('+i+')">Delete</button></div>';
+  el("adminAuctions").innerHTML=h;
+  h="";for(i=0;i<deals.length;i++)
+   h+='<div class="card">'+deals[i].item+' <button onclick="deleteDeal('+i+')">Delete</button></div>';
+  el("adminDeals").innerHTML=h;
+ }
+ el("waBtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent(lastChat);
+}
+function toggleChat(){el("chatPanel").classList.toggle("open");}
+function sendChat(){
+ var t=el("chatInput").value.trim();if(!t)return;
+ el("chatBody").innerHTML+='<div class="chatMsg me">'+t+'</div>';
+ lastChat="Hello Admin, "+t;el("chatInput").value="";
+ var reply=t.toLowerCase().indexOf("auction")>-1?"Auction Thu & Sat 9am-6pm. Approved clients bid.":"Cheapest Coke is Boxer R49.";
+ el("chatBody").innerHTML+='<div class="chatMsg">'+reply+'</div>';
+ render();
+}
+el("search").addEventListener("input",render);
+render();
+</script>
+</body>
+</html>
