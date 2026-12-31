@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leratong Deals</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f4f6f8;color:#111}
+header{background:#16a34a;color:#fff;padding:18px}
+header h1{margin:0;font-size:26px}
+.wrap{max-width:520px;margin:auto;padding:14px}
+input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:6px 0}
+.chips{display:flex;gap:8px;overflow:auto;padding:6px 0}
+.chip{border:0;padding:9px 14px;border-radius:999px;background:#fff;white-space:nowrap;cursor:pointer}
+.chip.active{background:#111;color:#fff}
+.card{background:#fff;border-radius:16px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0001}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.price{font-size:22px;font-weight:bold;color:#16a34a}
+.shop,small{font-size:13px;color:#666}
+button{border:0;padding:11px 14px;border-radius:10px;cursor:pointer;margin:4px 2px}
+.add{background:#16a34a;color:#fff}
+.edit{background:#f59e0b;color:#fff}
+.del{background:#dc2626;color:#fff}
+.dark{background:#111;color:#fff}
+nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #eee}
+nav button{background:none;font-size:15px}
+.hidden{display:none}
+textarea{width:100%;height:110px;border-radius:12px;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>🛒 Leratong Deals</h1><p>Cheapest shop at Leratong, before you leave home</p></header>
+
+<div class="wrap">
+  <section id="home">
+    <input id="search" placeholder="Search Coke, chicken, oil...">
+    <div class="chips" id="chips"></div>
+    <h3>Today's Deals</h3>
+    <div id="deals"></div>
+  </section>
+
+  <section id="listPage" class="hidden">
+    <h3>My Shopping List</h3>
+    <div id="myList"></div>
+    <h3 id="total"></h3>
+    <button class="add" onclick="shareList()">Share on WhatsApp</button>
+    <button class="del" onclick="myList=[];saveList()">Clear</button>
+  </section>
+
+  <section id="adminPage" class="hidden">
+    <div id="loginBox">
+      <h3>🔐 Admin Login</h3>
+      <input id="pin" type="password" inputmode="numeric" placeholder="Enter PIN">
+      <button class="add" onclick="login()">Login</button>
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <h3>➕ Add / Edit Deal</h3>
+      <input id="fItem" placeholder="Item e.g. Coca-Cola 2 x 2L">
+      <select id="fShop">
+        <option>Shoprite</option><option>Boxer</option><option>Pick n Pay</option>
+        <option>Roots</option><option>OBC</option><option>Clicks</option>
+        <option>Dis-Chem</option><option>KFC</option><option>Steers</option>
+        <option>Debonairs</option><option>Other</option>
+      </select>
+      <input id="fPrice" type="number" step="0.01" placeholder="Price e.g. 49.99">
+      <input id="fWas" type="number" step="0.01" placeholder="Old price e.g. 64.99">
+      <input id="fEnds" placeholder="Ends e.g. 3 Jan">
+      <button class="add" onclick="saveDeal()">Save Deal</button>
+      <button class="dark" onclick="clearForm()">Cancel Edit</button>
+
+      <h3>All Deals (<span id="dealCount"></span>)</h3>
+      <div id="adminDeals"></div>
+
+      <h3>Backup</h3>
+      <p><small>Copy this and save it in WhatsApp/Notes. Paste it back to restore.</small></p>
+      <textarea id="backup"></textarea>
+      <button class="dark" onclick="exportDeals()">Export Deals</button>
+      <button class="edit" onclick="importDeals()">Import Deals</button>
+      <button class="del" onclick="resetDeals()">Reset to Default</button>
+    </div>
+  </section>
+</div>
+
+<nav>
+  <button onclick="show('home')">🏠 Home</button>
+  <button onclick="show('listPage')">📝 List (<span id="count">0</span>)</button>
+  <button onclick="show('adminPage')">🔐 Admin</button>
+</nav>
+
+<script>
+const ADMIN_PIN = "1234"; // CHANGE THIS
+
+const DEFAULT_DEALS = [
+ {item:"Coca-Cola 2 x 2L",shop:"Boxer",price:49,was:64,ends:"3 Jan"},
+ {item:"Coca-Cola 2 x 2L",shop:"Shoprite",price:50,was:62,ends:"3 Jan"},
+ {item:"Ultra Mel Custard 1kg",shop:"Shoprite",price:22.99,was:32.99,ends:"3 Jan"},
+ {item:"Simba Chips 3 x 120g",shop:"Boxer",price:50,was:66,ends:"3 Jan"},
+ {item:"Steers 2 Burgers Wacky Wednesday",shop:"Steers",price:69.90,was:119.90,ends:"Wednesday"}
+];
+
+let deals = JSON.parse(localStorage.getItem("leratongDeals") || "null") || [...DEFAULT_DEALS];
+let myList = JSON.parse(localStorage.getItem("leratongList") || "[]");
+let shopFilter = "All";
+let editIndex = -1;
+let isAdmin = false;
+
+function saveDeals(){ localStorage.setItem("leratongDeals", JSON.stringify(deals)); render(); }
+function saveList(){ localStorage.setItem("leratongList", JSON.stringify(myList)); render(); }
+
+function render(){
+  const shops = ["All", ...new Set(deals.map(d=>d.shop))];
+  document.getElementById("chips").innerHTML = shops.map(s =>
+    `<button class="chip ${s===shopFilter?'active':''}" onclick="shopFilter='${s}';render()">${s}</button>`).join("");
+
+  const q = document.getElementById("search").value.toLowerCase();
+  const items = deals
+    .map((d,i)=>({...d,i}))
+    .filter(d=>shopFilter==="All"||d.shop===shopFilter)
+    .filter(d=>(d.item+" "+d.shop).toLowerCase().includes(q))
+    .sort((a,b)=>a.price-b.price);
+
+  document.getElementById("deals").innerHTML = items.length ? items.map(d=>`
+    <div class="card"><div class="row">
+      <div><b>${d.item}</b><br><span class="shop">${d.shop} • Ends ${d.ends||"-"}</span></div>
+      <div style="text-align:right"><div class="price">R${(+d.price).toFixed(2)}</div>
+      <small><s>R${(+d.was||0).toFixed(2)}</s></small></div>
+    </div><button class="add" onclick="addToList(${d.i})">+ Add to List</button></div>`).join("")
+    : "<p>No deals found.</p>";
+
+  document.getElementById("count").textContent = myList.length;
+  document.getElementById("myList").innerHTML = myList.map((d,i)=>`
+    <div class="card"><div class="row"><div><b>${d.item}</b><br><span class="shop">${d.shop}</span></div>
+    <div><b>R${(+d.price).toFixed(2)}</b><br><button class="del" onclick="myList.splice(${i},1);saveList()">Remove</button></div></div></div>`).join("") || "<p>List is empty.</p>";
+  document.getElementById("total").textContent = "Total: R" + myList.reduce((s,d)=>s+ +d.price,0).toFixed(2);
+
+  document.getElementById("dealCount").textContent = deals.length;
+  document.getElementById("adminDeals").innerHTML = deals.map((d,i)=>`
+    <div class="card"><b>${d.item}</b><br><span class="shop">${d.shop} • R${(+d.price).toFixed(2)} • Ends ${d.ends||"-"}</span><br>
+    <button class="edit" onclick="editDeal(${i})">Edit</button>
+    <button class="del" onclick="if(confirm('Delete?')){deals.splice(${i},1);saveDeals()}">Delete</button></div>`).join("");
+}
+
+function login(){
+  if(document.getElementById("pin").value === ADMIN_PIN){
+    isAdmin = true;
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("adminBox").classList.remove("hidden");
+    render();
+  } else alert("Wrong PIN");
+}
+
+function saveDeal(){
+  if(!isAdmin) return alert("Login first");
+  const deal = {
+    item: fItem.value.trim(),
+    shop: fShop.value,
+    price: parseFloat(fPrice.value),
+    was: parseFloat(fWas.value) || parseFloat(fPrice.value),
+    ends: fEnds.value.trim()
+  };
+  if(!deal.item || isNaN(deal.price)) return alert("Enter item and price");
+
+  if(editIndex >= 0) deals[editIndex] = deal;
+  else deals.unshift(deal);
+
+  clearForm(); saveDeals(); alert("Deal saved");
+}
+function editDeal(i){
+  editIndex = i;
+  fItem.value = deals[i].item; fShop.value = deals[i].shop;
+  fPrice.value = deals[i].price; fWas.value = deals[i].was; fEnds.value = deals[i].ends || "";
+  window.scrollTo(0,0);
+}
+function clearForm(){ editIndex=-1; fItem.value=fPrice.value=fWas.value=fEnds.value=""; }
+
+function addToList(i){ myList.push(deals[i]); saveList(); alert("Added to list"); }
+function shareList(){
+  const text = "My Leratong Deals List:\n" + myList.map(d=>`- ${d.item} (${d.shop}) R${(+d.price).toFixed(2)}`).join("\n");
+  window.open("https://wa.me/?text=" + encodeURIComponent(text));
+}
+function exportDeals(){ backup.value = JSON.stringify(deals); backup.select(); document.execCommand("copy"); alert("Copied"); }
+function importDeals(){
+  try{ deals = JSON.parse(backup.value); saveDeals(); alert("Imported"); }
+  catch(e){ alert("Invalid backup text"); }
+}
+function resetDeals(){ if(confirm("Reset all deals?")){ deals=[...DEFAULT_DEALS]; saveDeals(); } }
+
+function show(id){
+  ["home","listPage","adminPage"].forEach(x=>document.getElementById(x).classList.toggle("hidden", x!==id));
+}
+document.getElementById("search").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
