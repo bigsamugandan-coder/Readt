@@ -258,3 +258,18 @@ deleteAuction=function(i){
  if(confirm("Delete auction?"))db.ref("auctions/"+auctions[i]._key).remove();
 };
 </script>
+<script>
+placeBid=function(i){
+ if(!session){alert("Login first");show("authPage");return;}
+ if(session.role=="shop")return alert("Shops cannot bid");
+ var a=auctions[i],cur=Number(a.current||a.start),min=a.current?cur+10:cur;
+ var bid=parseFloat(prompt("Bid minimum R"+min,min));
+ if(!bid||bid<min)return alert("Minimum R"+min);
+ db.ref("auctions/"+a._key).once("value").then(function(s){
+  var x=s.val(),c=Number(x.current||x.start),m=x.current?c+10:c;
+  if(bid<m)return alert("Someone bid higher, minimum R"+m);
+  return db.ref("auctions/"+a._key).update({current:bid,bidder:session.name,bidderPhone:session.phone});
+ }).then(function(){alert("✅ You are highest bidder R"+bid);})
+ .catch(function(e){alert("Error: "+e.message);});
+};
+</script>
