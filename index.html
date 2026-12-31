@@ -11,7 +11,7 @@ header{background:#16a34a;color:#fff;padding:18px}
 header h1{margin:0;font-size:26px}
 header p{margin:4px 0 0;opacity:.9}
 .wrap{max-width:520px;margin:auto;padding:14px}
-input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:8px 0}
+input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:8px 0;background:#fff}
 .chips{display:flex;gap:8px;overflow:auto;padding:6px 0}
 .chip{border:0;padding:9px 14px;border-radius:999px;background:#fff;white-space:nowrap;cursor:pointer}
 .chip.active{background:#111;color:#fff}
@@ -20,12 +20,16 @@ input,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;fo
 .price{font-size:22px;font-weight:bold;color:#16a34a}
 .shop{font-size:13px;color:#555}
 .badge{background:#ffedd5;color:#9a3412;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:bold}
-button.add{background:#16a34a;color:#fff;border:0;padding:10px 14px;border-radius:10px;cursor:pointer}
+button.add{background:#16a34a;color:#fff;border:0;padding:12px 14px;border-radius:10px;cursor:pointer;width:100%;margin:6px 0;font-size:16px}
+button.small{width:auto;padding:10px 14px;font-size:14px}
+button.red{background:#dc2626}
+button.black{background:#111}
 nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #eee}
 nav button{border:0;background:none;font-size:15px;cursor:pointer}
 .hidden{display:none}
 small{color:#666}
 footer{text-align:center;padding:20px 14px 90px;color:#666;font-size:12px}
+h3{margin:18px 0 6px}
 </style>
 </head>
 <body>
@@ -40,6 +44,8 @@ footer{text-align:center;padding:20px 14px 90px;color:#666;font-size:12px}
     <div class="chips" id="chips"></div>
     <h3>Today's Deals</h3>
     <div id="deals"></div>
+    <h3>Shops</h3>
+    <div id="shopList"></div>
   </section>
 
   <section id="listPage" class="hidden">
@@ -47,7 +53,44 @@ footer{text-align:center;padding:20px 14px 90px;color:#666;font-size:12px}
     <div id="myList"></div>
     <h3 id="total"></h3>
     <button class="add" onclick="shareList()">Share on WhatsApp</button>
-    <button class="add" style="background:#dc2626" onclick="clearList()">Clear List</button>
+    <button class="add red" onclick="clearList()">Clear List</button>
+  </section>
+
+  <section id="adminPage" class="hidden">
+    <div id="loginBox">
+      <h3>🔐 Admin Login</h3>
+      <input id="pin" type="password" inputmode="numeric" placeholder="Enter PIN">
+      <button class="add" onclick="login()">Login</button>
+    </div>
+
+    <div id="adminBox" class="hidden">
+      <h3>➕ Add Shop</h3>
+      <input id="shopName" placeholder="Shop name e.g. Roots">
+      <select id="shopCategory">
+        <option>Grocery</option><option>Salon</option><option>Food</option>
+        <option>Pharmacy</option><option>Clothing</option><option>Butchery</option><option>Other</option>
+      </select>
+      <input id="shopWhatsApp" placeholder="WhatsApp e.g. 0712345678">
+      <input id="shopLocation" placeholder="Location e.g. Next to Shoprite">
+      <button class="add" onclick="addShop()">Add Shop</button>
+
+      <h3>➕ Add Deal</h3>
+      <input id="dealItem" placeholder="Item e.g. Coca-Cola 2 x 2L">
+      <select id="dealShop"></select>
+      <input id="dealPrice" type="number" step="0.01" placeholder="Price e.g. 49">
+      <input id="dealWas" type="number" step="0.01" placeholder="Was price e.g. 64">
+      <input id="dealEnds" placeholder="Ends e.g. 3 Jan">
+      <button class="add" onclick="addDeal()">Add Deal</button>
+
+      <h3>🗑️ Manage Deals</h3>
+      <div id="adminDeals"></div>
+
+      <h3>🗑️ Manage Shops</h3>
+      <div id="adminShops"></div>
+
+      <button class="add black" onclick="resetData()">Reset to Original Deals</button>
+      <button class="add red" onclick="logout()">Logout</button>
+    </div>
   </section>
 </div>
 
@@ -60,10 +103,20 @@ footer{text-align:center;padding:20px 14px 90px;color:#666;font-size:12px}
 <nav>
   <button onclick="show('home')">🏠 Home</button>
   <button onclick="show('listPage')">📝 My List (<span id="count">0</span>)</button>
+  <button onclick="show('adminPage')">🔐 Admin</button>
 </nav>
 
 <script>
-const DEALS = [
+const ADMIN_PIN = "1234";
+
+const DEFAULT_SHOPS = [
+ {name:"Boxer",category:"Grocery",whatsapp:"",location:""},
+ {name:"Shoprite",category:"Grocery",whatsapp:"",location:""},
+ {name:"Pick n Pay",category:"Grocery",whatsapp:"",location:""},
+ {name:"Steers",category:"Food",whatsapp:"",location:""}
+];
+
+const DEFAULT_DEALS = [
  {item:"Coca-Cola 2 x 2L", shop:"Boxer", price:49, was:64, ends:"3 Jan"},
  {item:"Coca-Cola 2 x 2L", shop:"Shoprite", price:50, was:62, ends:"3 Jan"},
  {item:"Coca-Cola 2L", shop:"Pick n Pay", price:46, was:52, ends:"3 Jan"},
@@ -73,83 +126,169 @@ const DEALS = [
  {item:"Frozen Chicken Portions 5kg", shop:"Shoprite", price:199.99, was:249.99, ends:"3 Jan"},
  {item:"5 Whole Chickens", shop:"Boxer", price:299.99, was:399.99, ends:"3 Jan"},
  {item:"Nola Mayonnaise 750g", shop:"Pick n Pay", price:38, was:49.99, ends:"3 Jan"},
- {item:"Steers 2 Burgers Wacky Wednesday", shop:"Steers", price:69.90, was:119.90, ends:"Wednesday"},
+ {item:"Steers 2 Burgers Wacky Wednesday", shop:"Steers", price:69.90, was:119.90, ends:"Wednesday"}
 ];
 
-let shopFilter = "All";
+let shopsData = JSON.parse(localStorage.getItem("lcdShops") || "null") || DEFAULT_SHOPS;
+let dealsData = JSON.parse(localStorage.getItem("lcdDeals") || "null") || DEFAULT_DEALS;
 let myList = JSON.parse(localStorage.getItem("leratongList") || "[]");
+let shopFilter = "All";
+let isAdmin = false;
 
-const shops = ["All", ...new Set(DEALS.map(d => d.shop))];
-document.getElementById("chips").innerHTML = shops.map(s =>
- `<button class="chip ${s==='All'?'active':''}" onclick="setShop('${s}',this)">${s}</button>`
-).join("");
-
-function setShop(s, btn){
-  shopFilter = s;
-  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-  btn.classList.add("active");
-  render();
+function saveAll(){
+  localStorage.setItem("lcdShops", JSON.stringify(shopsData));
+  localStorage.setItem("lcdDeals", JSON.stringify(dealsData));
+  localStorage.setItem("leratongList", JSON.stringify(myList));
 }
+
+function renderChips(){
+  const names = ["All", ...shopsData.map(s=>s.name)];
+  document.getElementById("chips").innerHTML = names.map(s =>
+    `<button class="chip ${s===shopFilter?'active':''}" onclick="setShop('${s.replace(/'/g,"\\'")}')">${s}</button>`
+  ).join("");
+  document.getElementById("dealShop").innerHTML =
+    shopsData.map(s=>`<option>${s.name}</option>`).join("");
+}
+
+function setShop(s){ shopFilter=s; render(); }
 
 function render(){
+  renderChips();
   const q = document.getElementById("search").value.toLowerCase();
-  let items = DEALS
+  let items = dealsData
     .filter(d => shopFilter==="All" || d.shop===shopFilter)
     .filter(d => d.item.toLowerCase().includes(q) || d.shop.toLowerCase().includes(q))
-    .sort((a,b) => a.price - b.price);
+    .sort((a,b)=>a.price-b.price);
 
-  document.getElementById("deals").innerHTML = items.length ? items.map((d,i) => `
-    <div class="card">
-      <div class="row">
-        <div>
-          <b>${d.item}</b><br>
-          <span class="shop">${d.shop} • Ends ${d.ends}</span><br>
-          ${i===0 && q ? '<span class="badge">CHEAPEST</span>' : ''}
-        </div>
-        <div style="text-align:right">
-          <div class="price">R${d.price.toFixed(2)}</div>
-          <small><s>R${d.was.toFixed(2)}</s> Save R${(d.was-d.price).toFixed(2)}</small>
-        </div>
-      </div>
-      <br><button class="add" onclick='addToList(${JSON.stringify(d)})'>+ Add to List</button>
-    </div>`).join("")
-  : "<p>No deals found. Try Coke, chicken or custard.</p>";
+  document.getElementById("deals").innerHTML = items.length ? items.map((d,i)=>`
+    <div class="card"><div class="row">
+      <div><b>${d.item}</b><br><span class="shop">${d.shop} • Ends ${d.ends}</span><br>
+      ${i===0 && q ? '<span class="badge">CHEAPEST</span>' : ''}</div>
+      <div style="text-align:right"><div class="price">R${Number(d.price).toFixed(2)}</div>
+      <small><s>R${Number(d.was).toFixed(2)}</s> Save R${(d.was-d.price).toFixed(2)}</small></div>
+    </div><br>
+    <button class="add small" onclick='addToList(${JSON.stringify(d)})'>+ Add to List</button></div>
+  `).join("") : "<p>No deals found.</p>";
+
+  document.getElementById("shopList").innerHTML = shopsData.map(s=>`
+    <div class="card"><b>${s.name}</b><br>
+    <span class="shop">${s.category}${s.location ? " • "+s.location : ""}</span>
+    ${s.whatsapp ? `<br><a href="https://wa.me/27${s.whatsapp.replace(/^0/,"")}" target="_blank">📲 WhatsApp Shop</a>` : ""}
+    </div>`).join("");
 
   renderList();
+  renderAdmin();
 }
 
-function addToList(deal){
-  myList.push(deal);
-  save();
-  alert(deal.item + " added");
-}
-function removeItem(i){ myList.splice(i,1); save(); }
-function clearList(){ myList=[]; save(); }
-function save(){
-  localStorage.setItem("leratongList", JSON.stringify(myList));
-  renderList();
-}
+function addToList(deal){ myList.push(deal); saveAll(); renderList(); alert(deal.item+" added"); }
+function removeItem(i){ myList.splice(i,1); saveAll(); renderList(); }
+function clearList(){ myList=[]; saveAll(); renderList(); }
+
 function renderList(){
   document.getElementById("count").textContent = myList.length;
   document.getElementById("myList").innerHTML = myList.length ? myList.map((d,i)=>`
     <div class="card"><div class="row">
       <div><b>${d.item}</b><br><span class="shop">${d.shop}</span></div>
-      <div><b>R${d.price.toFixed(2)}</b><br>
-      <button onclick="removeItem(${i})">Remove</button></div>
+      <div><b>R${Number(d.price).toFixed(2)}</b><br><button onclick="removeItem(${i})">Remove</button></div>
     </div></div>`).join("") : "<p>Your list is empty.</p>";
+  const total = myList.reduce((sum,d)=>sum+Number(d.price),0);
+  document.getElementById("total").textContent = "Total: R"+total.toFixed(2);
+}
 
-  const total = myList.reduce((sum,d)=>sum+d.price,0);
-  document.getElementById("total").textContent = "Total: R" + total.toFixed(2);
-}
 function shareList(){
-  const text = "My Leratong City Deals List:\n" +
-    myList.map(d=>`- ${d.item} (${d.shop}) R${d.price.toFixed(2)}`).join("\n");
-  window.open("https://wa.me/?text=" + encodeURIComponent(text));
+  const text = "My Leratong City Deals List:\n" + myList.map(d=>`- ${d.item} (${d.shop}) R${Number(d.price).toFixed(2)}`).join("\n");
+  window.open("https://wa.me/?text="+encodeURIComponent(text));
 }
+
 function show(id){
-  document.getElementById("home").classList.toggle("hidden", id!=="home");
-  document.getElementById("listPage").classList.toggle("hidden", id!=="listPage");
+  ["home","listPage","adminPage"].forEach(p=>document.getElementById(p).classList.toggle("hidden", p!==id));
+  window.scrollTo(0,0);
 }
+
+function login(){
+  if(document.getElementById("pin").value === ADMIN_PIN){
+    isAdmin=true;
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("adminBox").classList.remove("hidden");
+    render();
+  } else alert("Wrong PIN");
+}
+function logout(){
+  isAdmin=false;
+  document.getElementById("pin").value="";
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("adminBox").classList.add("hidden");
+  show("home");
+}
+
+function addShop(){
+  const name = document.getElementById("shopName").value.trim();
+  if(!name) return alert("Enter shop name");
+  if(shopsData.some(s=>s.name.toLowerCase()===name.toLowerCase())) return alert("Shop already exists");
+  shopsData.push({
+    name:name,
+    category:document.getElementById("shopCategory").value,
+    whatsapp:document.getElementById("shopWhatsApp").value.trim(),
+    location:document.getElementById("shopLocation").value.trim()
+  });
+  saveAll(); render();
+  document.getElementById("shopName").value="";
+  document.getElementById("shopWhatsApp").value="";
+  document.getElementById("shopLocation").value="";
+  alert(name+" added");
+}
+
+function addDeal(){
+  const item = document.getElementById("dealItem").value.trim();
+  const price = parseFloat(document.getElementById("dealPrice").value);
+  const was = parseFloat(document.getElementById("dealWas").value) || price;
+  if(!item || !price) return alert("Enter item and price");
+  dealsData.push({
+    item:item,
+    shop:document.getElementById("dealShop").value,
+    price:price, was:was,
+    ends:document.getElementById("dealEnds").value.trim() || "Soon"
+  });
+  saveAll(); render();
+  document.getElementById("dealItem").value="";
+  document.getElementById("dealPrice").value="";
+  document.getElementById("dealWas").value="";
+  document.getElementById("dealEnds").value="";
+  alert("Deal added");
+}
+
+function deleteDeal(i){ if(confirm("Delete this deal?")){ dealsData.splice(i,1); saveAll(); render(); } }
+function deleteShop(i){
+  const name = shopsData[i].name;
+  if(confirm("Delete "+name+"? Its deals will stay.")){
+    shopsData.splice(i,1);
+    if(shopFilter===name) shopFilter="All";
+    saveAll(); render();
+  }
+}
+
+function renderAdmin(){
+  if(!isAdmin) return;
+  document.getElementById("adminDeals").innerHTML = dealsData.map((d,i)=>`
+    <div class="card"><div class="row">
+      <div><b>${d.item}</b><br><span class="shop">${d.shop} • R${Number(d.price).toFixed(2)}</span></div>
+      <button onclick="deleteDeal(${i})">Delete</button>
+    </div></div>`).join("");
+
+  document.getElementById("adminShops").innerHTML = shopsData.map((s,i)=>`
+    <div class="card"><div class="row">
+      <div><b>${s.name}</b><br><span class="shop">${s.category}</span></div>
+      <button onclick="deleteShop(${i})">Delete</button>
+    </div></div>`).join("");
+}
+
+function resetData(){
+  if(confirm("Reset all shops and deals?")){
+    shopsData = DEFAULT_SHOPS; dealsData = DEFAULT_DEALS; shopFilter="All";
+    saveAll(); render(); alert("Reset done");
+  }
+}
+
 document.getElementById("search").addEventListener("input", render);
 render();
 </script>
