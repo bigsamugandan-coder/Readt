@@ -12,7 +12,7 @@ header h1{margin:0;font-size:26px}
 header p{margin:4px 0 0;opacity:.9}
 .wrap{max-width:520px;margin:auto;padding:14px}
 input,select,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:8px 0;background:#fff}
-textarea{min-height:80px}
+textarea{min-height:90px}
 label{font-size:14px;font-weight:bold;color:#444}
 .chips{display:flex;gap:8px;overflow:auto;padding:6px 0}
 .chip{border:0;padding:9px 14px;border-radius:999px;background:#fff;white-space:nowrap;cursor:pointer}
@@ -22,12 +22,15 @@ label{font-size:14px;font-weight:bold;color:#444}
 .price{font-size:22px;font-weight:bold;color:#16a34a}
 .shop{font-size:13px;color:#555}
 .badge{background:#ffedd5;color:#9a3412;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:bold}
+.hot{background:#fee2e2;color:#991b1b}
+.good{background:#dcfce7;color:#166534}
 button.add{background:#16a34a;color:#fff;border:0;padding:12px 14px;border-radius:10px;cursor:pointer;width:100%;margin:6px 0;font-size:16px}
 button.small{width:auto;padding:10px 14px;font-size:14px}
 button.red{background:#dc2626}
 button.black{background:#111}
+button.purple{background:#7c3aed}
 nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #eee}
-nav button{border:0;background:none;font-size:15px;cursor:pointer}
+nav button{border:0;background:none;font-size:14px;cursor:pointer}
 .hidden{display:none}
 small{color:#666}
 footer{text-align:center;padding:20px 14px 90px;color:#666;font-size:12px}
@@ -39,6 +42,7 @@ h3{margin:18px 0 6px}
 .profile a{color:#16a34a;font-weight:bold;text-decoration:none}
 details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
 #logoPreview{width:90px;height:90px;border-radius:16px;object-fit:cover;display:none;margin:8px 0}
+.aiBox{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:16px;padding:14px;margin:10px 0;line-height:1.6;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -49,12 +53,29 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
 
 <div class="wrap">
   <section id="home">
-    <input id="search" placeholder="Search Coke, chicken, oil, nappies...">
+    <input id="search" placeholder="Search Coke, cold drink, meat, snack...">
     <div class="chips" id="chips"></div>
+    <h3>🔥 AI Top Deals Today</h3>
+    <div id="aiTop"></div>
     <h3>Today's Deals</h3>
     <div id="deals"></div>
     <h3>Shops</h3>
     <div id="shopList"></div>
+  </section>
+
+  <section id="aiPage" class="hidden">
+    <h3>🤖 AI Assistant</h3>
+    <p>Try: <b>cheapest coke</b> • <b>chicken under R200</b> • <b>basket R200</b> • <b>best deal</b></p>
+    <input id="aiQuestion" placeholder="Ask AI e.g. cheapest cold drink">
+    <button class="add purple" onclick="askAI()">Ask AI</button>
+    <div id="aiAnswer" class="aiBox">Sharp! Ask me for the cheapest deal.</div>
+
+    <h3>✍️ AI Facebook Post Writer</h3>
+    <select id="aiDealSelect"></select>
+    <button class="add purple" onclick="writePost()">Write Post</button>
+    <textarea id="aiPost" placeholder="Your post will appear here"></textarea>
+    <button class="add black" onclick="copyPost()">Copy Post</button>
+    <button class="add" onclick="sharePost()">Share on WhatsApp</button>
   </section>
 
   <section id="listPage" class="hidden">
@@ -79,19 +100,17 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
         <option>Grocery</option><option>Salon</option><option>Food</option>
         <option>Pharmacy</option><option>Clothing</option><option>Butchery</option><option>Other</option>
       </select>
-
       <label>Shop Logo - upload photo</label>
       <input id="shopLogoFile" type="file" accept="image/*" onchange="previewLogo(event)">
       <img id="logoPreview">
       <input id="shopLogoUrl" placeholder="Or paste logo link https://...">
-
       <label>Shop Profile Details</label>
-      <textarea id="shopAbout" placeholder="About shop e.g. Best braids and wig installs in Kagiso"></textarea>
-      <input id="shopHours" placeholder="Opening hours e.g. Mon-Sat 8am-7pm, Sun 9am-3pm">
-      <input id="shopLocation" placeholder="Location e.g. Next to Shoprite, Entrance 2">
-      <input id="shopPhone" placeholder="Phone e.g. 0111234567">
+      <textarea id="shopAbout" placeholder="About shop"></textarea>
+      <input id="shopHours" placeholder="Opening hours e.g. Mon-Sat 8am-7pm">
+      <input id="shopLocation" placeholder="Location e.g. Next to Shoprite">
+      <input id="shopPhone" placeholder="Phone">
       <input id="shopWhatsApp" placeholder="WhatsApp e.g. 0712345678">
-      <input id="shopFacebook" placeholder="Facebook link e.g. https://facebook.com/...">
+      <input id="shopFacebook" placeholder="Facebook link">
       <button class="add" onclick="addShop()">Add Shop</button>
 
       <h3>➕ Add Deal</h3>
@@ -106,7 +125,6 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
       <div id="adminDeals"></div>
       <h3>🗑️ Manage Shops</h3>
       <div id="adminShops"></div>
-
       <button class="add black" onclick="resetData()">Reset to Original Deals</button>
       <button class="add red" onclick="logout()">Logout</button>
     </div>
@@ -121,7 +139,8 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
 
 <nav>
   <button onclick="show('home')">🏠 Home</button>
-  <button onclick="show('listPage')">📝 My List (<span id="count">0</span>)</button>
+  <button onclick="show('aiPage')">🤖 AI</button>
+  <button onclick="show('listPage')">📝 List (<span id="count">0</span>)</button>
   <button onclick="show('adminPage')">🔐 Admin</button>
 </nav>
 
@@ -135,7 +154,6 @@ const DEFAULT_SHOPS = [
  {name:"Pick n Pay",category:"Grocery",logo:"",about:"",hours:"",location:"",phone:"",whatsapp:"",facebook:""},
  {name:"Steers",category:"Food",logo:"",about:"",hours:"",location:"",phone:"",whatsapp:"",facebook:""}
 ];
-
 const DEFAULT_DEALS = [
  {item:"Coca-Cola 2 x 2L", shop:"Boxer", price:49, was:64, ends:"3 Jan"},
  {item:"Coca-Cola 2 x 2L", shop:"Shoprite", price:50, was:62, ends:"3 Jan"},
@@ -155,6 +173,14 @@ let myList = JSON.parse(localStorage.getItem("leratongList") || "[]");
 let shopFilter = "All";
 let isAdmin = false;
 
+const SYNONYMS = {
+  "cold drink":["coca","coke","cola"], "drink":["coca","coke","cola"],
+  "meat":["chicken"], "chicken":["chicken"], "snack":["simba","chips"],
+  "chips":["simba","chips"], "dessert":["custard","ultra"],
+  "burger":["steers","burger"], "food":["steers","burger","chicken"],
+  "sauce":["mayonnaise","nola"]
+};
+
 function saveAll(){
   try{
     localStorage.setItem("lcdShops", JSON.stringify(shopsData));
@@ -163,109 +189,193 @@ function saveAll(){
   }catch(e){ alert("Storage full. Use a smaller logo photo."); }
 }
 
+function discount(d){ return d.was > d.price ? Math.round((d.was-d.price)/d.was*100) : 0; }
+function dealBadge(d){
+  const p = discount(d);
+  if(p >= 30) return `<span class="badge hot">🔥 HOT DEAL ${p}% OFF</span>`;
+  if(p >= 15) return `<span class="badge good">✅ GOOD DEAL ${p}% OFF</span>`;
+  return `<span class="badge">${p}% OFF</span>`;
+}
+
+function matchesSearch(d, q){
+  if(!q) return true;
+  const text = (d.item+" "+d.shop).toLowerCase();
+  if(text.includes(q)) return true;
+  for(const key in SYNONYMS){
+    if(q.includes(key) && SYNONYMS[key].some(w=>text.includes(w))) return true;
+  }
+  return q.split(" ").some(w=>w.length>2 && text.includes(w));
+}
+
 function previewLogo(event){
   const file = event.target.files[0];
   if(!file) return;
   const reader = new FileReader();
-  reader.onload = function(e){
+  reader.onload = e=>{
     const img = new Image();
-    img.onload = function(){
-      const canvas = document.createElement("canvas");
-      const size = 300;
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext("2d");
-      const side = Math.min(img.width, img.height);
-      ctx.drawImage(img, (img.width-side)/2, (img.height-side)/2, side, side, 0, 0, size, size);
-      uploadedLogo = canvas.toDataURL("image/jpeg", 0.8);
-      const preview = document.getElementById("logoPreview");
-      preview.src = uploadedLogo;
-      preview.style.display = "block";
+    img.onload = ()=>{
+      const canvas=document.createElement("canvas");
+      canvas.width=300; canvas.height=300;
+      const side=Math.min(img.width,img.height);
+      canvas.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,300,300);
+      uploadedLogo=canvas.toDataURL("image/jpeg",0.8);
+      const p=document.getElementById("logoPreview");
+      p.src=uploadedLogo; p.style.display="block";
     };
-    img.src = e.target.result;
+    img.src=e.target.result;
   };
   reader.readAsDataURL(file);
 }
 
 function renderChips(){
-  const names = ["All", ...shopsData.map(s=>s.name)];
-  document.getElementById("chips").innerHTML = names.map(s =>
-    `<button class="chip ${s===shopFilter?'active':''}" onclick="setShop('${s.replace(/'/g,"\\'")}')">${s}</button>`
-  ).join("");
-  document.getElementById("dealShop").innerHTML = shopsData.map(s=>`<option>${s.name}</option>`).join("");
+  const names=["All",...shopsData.map(s=>s.name)];
+  document.getElementById("chips").innerHTML=names.map(s=>
+    `<button class="chip ${s===shopFilter?'active':''}" onclick="setShop('${s.replace(/'/g,"\\'")}')">${s}</button>`).join("");
+  document.getElementById("dealShop").innerHTML=shopsData.map(s=>`<option>${s.name}</option>`).join("");
+  document.getElementById("aiDealSelect").innerHTML=dealsData.map((d,i)=>
+    `<option value="${i}">${d.item} - ${d.shop} R${Number(d.price).toFixed(2)}</option>`).join("");
 }
 function setShop(s){ shopFilter=s; render(); }
 
 function shopLogoHtml(s){
-  return s.logo ? `<img class="logo" src="${s.logo}" alt="${s.name}">`
+  return s.logo ? `<img class="logo" src="${s.logo}">`
                 : `<div class="logoFallback">${s.name.charAt(0).toUpperCase()}</div>`;
+}
+
+function dealCard(d, cheapest){
+  return `<div class="card"><div class="row">
+    <div><b>${d.item}</b><br><span class="shop">${d.shop} • Ends ${d.ends}</span><br>
+    ${dealBadge(d)} ${cheapest?'<span class="badge">CHEAPEST</span>':''}</div>
+    <div style="text-align:right"><div class="price">R${Number(d.price).toFixed(2)}</div>
+    <small><s>R${Number(d.was).toFixed(2)}</s> Save R${(d.was-d.price).toFixed(2)}</small></div>
+  </div><br><button class="add small" onclick='addToList(${JSON.stringify(d)})'>+ Add to List</button></div>`;
 }
 
 function render(){
   renderChips();
-  const q = document.getElementById("search").value.toLowerCase();
-  let items = dealsData
-    .filter(d => shopFilter==="All" || d.shop===shopFilter)
-    .filter(d => d.item.toLowerCase().includes(q) || d.shop.toLowerCase().includes(q))
+  const q=document.getElementById("search").value.toLowerCase().trim();
+
+  const top=[...dealsData].sort((a,b)=>discount(b)-discount(a)).slice(0,3);
+  document.getElementById("aiTop").innerHTML=top.map(d=>dealCard(d,false)).join("");
+
+  let items=dealsData
+    .filter(d=>shopFilter==="All"||d.shop===shopFilter)
+    .filter(d=>matchesSearch(d,q))
     .sort((a,b)=>a.price-b.price);
 
-  document.getElementById("deals").innerHTML = items.length ? items.map((d,i)=>`
-    <div class="card"><div class="row">
-      <div><b>${d.item}</b><br><span class="shop">${d.shop} • Ends ${d.ends}</span><br>
-      ${i===0 && q ? '<span class="badge">CHEAPEST</span>' : ''}</div>
-      <div style="text-align:right"><div class="price">R${Number(d.price).toFixed(2)}</div>
-      <small><s>R${Number(d.was).toFixed(2)}</s> Save R${(d.was-d.price).toFixed(2)}</small></div>
-    </div><br>
-    <button class="add small" onclick='addToList(${JSON.stringify(d)})'>+ Add to List</button></div>
-  `).join("") : "<p>No deals found.</p>";
+  document.getElementById("deals").innerHTML=items.length
+    ? items.map((d,i)=>dealCard(d, i===0 && q)).join("")
+    : "<p>No deals found. Try cold drink, meat or snack.</p>";
 
-  document.getElementById("shopList").innerHTML = shopsData.map(s=>`
+  document.getElementById("shopList").innerHTML=shopsData.map(s=>`
     <div class="card">
       <div class="shopHead">${shopLogoHtml(s)}
-        <div><b>${s.name}</b><br><span class="shop">${s.category}${s.location ? " • "+s.location : ""}</span></div>
-      </div>
-      <details><summary>View Shop Profile</summary>
-        <div class="profile">
-          ${s.about ? `<p>${s.about}</p>` : ""}
-          ${s.hours ? `🕒 ${s.hours}<br>` : ""}
-          ${s.location ? `📍 ${s.location}, Leratong City Mall<br>` : ""}
-          ${s.phone ? `📞 <a href="tel:${s.phone}">${s.phone}</a><br>` : ""}
-          ${s.whatsapp ? `📲 <a href="https://wa.me/27${s.whatsapp.replace(/^0/,"")}" target="_blank">WhatsApp Shop</a><br>` : ""}
-          ${s.facebook ? `👍 <a href="${s.facebook}" target="_blank">Facebook Page</a><br>` : ""}
-          ${!s.about && !s.hours && !s.phone && !s.whatsapp ? "Profile details coming soon." : ""}
-        </div>
-      </details>
+      <div><b>${s.name}</b><br><span class="shop">${s.category}${s.location?" • "+s.location:""}</span></div></div>
+      <details><summary>View Shop Profile</summary><div class="profile">
+        ${s.about?`<p>${s.about}</p>`:""}
+        ${s.hours?`🕒 ${s.hours}<br>`:""}
+        ${s.location?`📍 ${s.location}, Leratong City Mall<br>`:""}
+        ${s.phone?`📞 <a href="tel:${s.phone}">${s.phone}</a><br>`:""}
+        ${s.whatsapp?`📲 <a href="https://wa.me/27${s.whatsapp.replace(/^0/,"")}" target="_blank">WhatsApp Shop</a><br>`:""}
+        ${s.facebook?`👍 <a href="${s.facebook}" target="_blank">Facebook Page</a><br>`:""}
+        ${!s.about&&!s.hours&&!s.phone&&!s.whatsapp?"Profile details coming soon.":""}
+      </div></details>
     </div>`).join("");
 
-  renderList();
-  renderAdmin();
+  renderList(); renderAdmin();
 }
 
+/* AI FEATURES */
+function askAI(){
+  const q=document.getElementById("aiQuestion").value.toLowerCase().trim();
+  const box=document.getElementById("aiAnswer");
+  if(!q){ box.textContent="Ask me e.g. cheapest coke, or basket R200"; return; }
+
+  const moneyMatch=q.match(/r?\s?(\d+)/);
+  const budget=moneyMatch?parseFloat(moneyMatch[1]):null;
+
+  if(q.includes("basket")||q.includes("groceries")){
+    const limit=budget||200;
+    let total=0, picked=[];
+    [...dealsData].sort((a,b)=>discount(b)-discount(a)).forEach(d=>{
+      if(total+Number(d.price)<=limit && !picked.some(p=>p.item===d.item)){
+        picked.push(d); total+=Number(d.price);
+      }
+    });
+    box.textContent=`🧺 AI Basket under R${limit}:\n\n`+
+      picked.map(d=>`• ${d.item} (${d.shop}) R${Number(d.price).toFixed(2)}`).join("\n")+
+      `\n\nTotal: R${total.toFixed(2)}\nYou save: R${picked.reduce((s,d)=>s+(d.was-d.price),0).toFixed(2)}`;
+    return;
+  }
+
+  if(q.includes("best")||q.includes("hot")){
+    const d=[...dealsData].sort((a,b)=>discount(b)-discount(a))[0];
+    box.textContent=`🔥 Best deal today:\n${d.item} at ${d.shop} for R${Number(d.price).toFixed(2)}\nWas R${Number(d.was).toFixed(2)}, you save ${discount(d)}%. Ends ${d.ends}.`;
+    return;
+  }
+
+  let results=dealsData.filter(d=>matchesSearch(d,q)).sort((a,b)=>a.price-b.price);
+  if(budget && (q.includes("under")||q.includes("below"))) results=results.filter(d=>d.price<=budget);
+
+  if(!results.length){ box.textContent="I found no deal for that. Try coke, chicken, chips, custard or basket R200."; return; }
+
+  const best=results[0];
+  box.textContent=`🤖 Cheapest is ${best.item} at ${best.shop}: R${Number(best.price).toFixed(2)} (was R${Number(best.was).toFixed(2)}, ${discount(best)}% off, ends ${best.ends}).\n\n`+
+    results.map(d=>`• ${d.shop}: R${Number(d.price).toFixed(2)}`).join("\n");
+}
+
+function writePost(){
+  const d=dealsData[document.getElementById("aiDealSelect").value];
+  if(!d) return;
+  document.getElementById("aiPost").value=
+`🚨 LERATONG CITY DEAL 🚨
+
+${d.item}
+📍 ${d.shop}, Leratong City Mall
+💰 ONLY R${Number(d.price).toFixed(2)} (was R${Number(d.was).toFixed(2)})
+🔥 Save R${(d.was-d.price).toFixed(2)} (${discount(d)}% OFF)
+⏰ Ends ${d.ends}
+
+Kagiso, Tshepisong, Azaadville, don't waste taxi money. Check the cheapest shop before you leave home 👇
+
+Follow Leratong City Deals for daily specials.
+Tag someone who needs this!
+
+#LeratongCity #Kagiso #LeratongCityDeals #${d.shop.replace(/\s/g,"")}`;
+}
+function copyPost(){
+  const t=document.getElementById("aiPost");
+  t.select(); document.execCommand("copy");
+  alert("Post copied. Paste it on Facebook.");
+}
+function sharePost(){
+  window.open("https://wa.me/?text="+encodeURIComponent(document.getElementById("aiPost").value));
+}
+
+/* LIST */
 function addToList(deal){ myList.push(deal); saveAll(); renderList(); alert(deal.item+" added"); }
 function removeItem(i){ myList.splice(i,1); saveAll(); renderList(); }
 function clearList(){ myList=[]; saveAll(); renderList(); }
-
 function renderList(){
-  document.getElementById("count").textContent = myList.length;
-  document.getElementById("myList").innerHTML = myList.length ? myList.map((d,i)=>`
+  document.getElementById("count").textContent=myList.length;
+  document.getElementById("myList").innerHTML=myList.length?myList.map((d,i)=>`
     <div class="card"><div class="row">
-      <div><b>${d.item}</b><br><span class="shop">${d.shop}</span></div>
-      <div><b>R${Number(d.price).toFixed(2)}</b><br><button onclick="removeItem(${i})">Remove</button></div>
-    </div></div>`).join("") : "<p>Your list is empty.</p>";
-  document.getElementById("total").textContent = "Total: R"+myList.reduce((sum,d)=>sum+Number(d.price),0).toFixed(2);
+    <div><b>${d.item}</b><br><span class="shop">${d.shop}</span></div>
+    <div><b>R${Number(d.price).toFixed(2)}</b><br><button onclick="removeItem(${i})">Remove</button></div>
+    </div></div>`).join(""):"<p>Your list is empty.</p>";
+  document.getElementById("total").textContent="Total: R"+myList.reduce((s,d)=>s+Number(d.price),0).toFixed(2);
 }
-
 function shareList(){
-  const text = "My Leratong City Deals List:\n" + myList.map(d=>`- ${d.item} (${d.shop}) R${Number(d.price).toFixed(2)}`).join("\n");
+  const text="My Leratong City Deals List:\n"+myList.map(d=>`- ${d.item} (${d.shop}) R${Number(d.price).toFixed(2)}`).join("\n");
   window.open("https://wa.me/?text="+encodeURIComponent(text));
 }
 
 function show(id){
-  ["home","listPage","adminPage"].forEach(p=>document.getElementById(p).classList.toggle("hidden", p!==id));
+  ["home","aiPage","listPage","adminPage"].forEach(p=>document.getElementById(p).classList.toggle("hidden",p!==id));
   window.scrollTo(0,0);
 }
-
 function login(){
-  if(document.getElementById("pin").value === ADMIN_PIN){
+  if(document.getElementById("pin").value===ADMIN_PIN){
     isAdmin=true;
     document.getElementById("loginBox").classList.add("hidden");
     document.getElementById("adminBox").classList.remove("hidden");
@@ -280,14 +390,12 @@ function logout(){
 }
 
 function addShop(){
-  const name = document.getElementById("shopName").value.trim();
+  const name=document.getElementById("shopName").value.trim();
   if(!name) return alert("Enter shop name");
   if(shopsData.some(s=>s.name.toLowerCase()===name.toLowerCase())) return alert("Shop already exists");
-
   shopsData.push({
-    name:name,
-    category:document.getElementById("shopCategory").value,
-    logo: uploadedLogo || document.getElementById("shopLogoUrl").value.trim(),
+    name:name, category:document.getElementById("shopCategory").value,
+    logo:uploadedLogo||document.getElementById("shopLogoUrl").value.trim(),
     about:document.getElementById("shopAbout").value.trim(),
     hours:document.getElementById("shopHours").value.trim(),
     location:document.getElementById("shopLocation").value.trim(),
@@ -295,7 +403,6 @@ function addShop(){
     whatsapp:document.getElementById("shopWhatsApp").value.trim(),
     facebook:document.getElementById("shopFacebook").value.trim()
   });
-
   saveAll(); render();
   ["shopName","shopLogoUrl","shopAbout","shopHours","shopLocation","shopPhone","shopWhatsApp","shopFacebook"]
     .forEach(id=>document.getElementById(id).value="");
@@ -306,12 +413,12 @@ function addShop(){
 }
 
 function addDeal(){
-  const item = document.getElementById("dealItem").value.trim();
-  const price = parseFloat(document.getElementById("dealPrice").value);
-  const was = parseFloat(document.getElementById("dealWas").value) || price;
-  if(!item || !price) return alert("Enter item and price");
-  dealsData.push({item:item, shop:document.getElementById("dealShop").value,
-    price:price, was:was, ends:document.getElementById("dealEnds").value.trim() || "Soon"});
+  const item=document.getElementById("dealItem").value.trim();
+  const price=parseFloat(document.getElementById("dealPrice").value);
+  const was=parseFloat(document.getElementById("dealWas").value)||price;
+  if(!item||!price) return alert("Enter item and price");
+  dealsData.push({item:item,shop:document.getElementById("dealShop").value,price:price,was:was,
+    ends:document.getElementById("dealEnds").value.trim()||"Soon"});
   saveAll(); render();
   ["dealItem","dealPrice","dealWas","dealEnds"].forEach(id=>document.getElementById(id).value="");
   alert("Deal added");
@@ -319,37 +426,32 @@ function addDeal(){
 
 function deleteDeal(i){ if(confirm("Delete this deal?")){ dealsData.splice(i,1); saveAll(); render(); } }
 function deleteShop(i){
-  const name = shopsData[i].name;
+  const name=shopsData[i].name;
   if(confirm("Delete "+name+"?")){
     shopsData.splice(i,1);
     if(shopFilter===name) shopFilter="All";
     saveAll(); render();
   }
 }
-
 function renderAdmin(){
   if(!isAdmin) return;
-  document.getElementById("adminDeals").innerHTML = dealsData.map((d,i)=>`
+  document.getElementById("adminDeals").innerHTML=dealsData.map((d,i)=>`
     <div class="card"><div class="row">
-      <div><b>${d.item}</b><br><span class="shop">${d.shop} • R${Number(d.price).toFixed(2)}</span></div>
-      <button onclick="deleteDeal(${i})">Delete</button>
-    </div></div>`).join("");
-
-  document.getElementById("adminShops").innerHTML = shopsData.map((s,i)=>`
+    <div><b>${d.item}</b><br><span class="shop">${d.shop} • R${Number(d.price).toFixed(2)}</span></div>
+    <button onclick="deleteDeal(${i})">Delete</button></div></div>`).join("");
+  document.getElementById("adminShops").innerHTML=shopsData.map((s,i)=>`
     <div class="card"><div class="row">
-      <div class="shopHead">${shopLogoHtml(s)}<div><b>${s.name}</b><br><span class="shop">${s.category}</span></div></div>
-      <button onclick="deleteShop(${i})">Delete</button>
-    </div></div>`).join("");
+    <div class="shopHead">${shopLogoHtml(s)}<div><b>${s.name}</b><br><span class="shop">${s.category}</span></div></div>
+    <button onclick="deleteShop(${i})">Delete</button></div></div>`).join("");
 }
-
 function resetData(){
   if(confirm("Reset all shops and deals?")){
-    shopsData = DEFAULT_SHOPS; dealsData = DEFAULT_DEALS; shopFilter="All";
+    shopsData=DEFAULT_SHOPS; dealsData=DEFAULT_DEALS; shopFilter="All";
     saveAll(); render(); alert("Reset done");
   }
 }
 
-document.getElementById("search").addEventListener("input", render);
+document.getElementById("search").addEventListener("input",render);
 render();
 </script>
 </body>
