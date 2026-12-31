@@ -214,3 +214,47 @@ el("chatBody").innerHTML+='<div class="chatMsg me">'+t+'</div>';lastChat="Hello 
 el("chatBody").innerHTML+='<div class="chatMsg">'+(t.toLowerCase().indexOf("auction")>-1?"Auction Thu & Sat 9am-6pm.":"Cheapest Coke Boxer R49.")+'</div>';render();}
 el("search").addEventListener("input",render);render();
 </script></body></html>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+firebase.initializeApp({databaseURL:"https://leratongcitydeals-e5524-default-rtdb.firebaseio.com"});
+var db=firebase.database();
+
+db.ref("auctions").on("value",function(snap){
+ var v=snap.val()||{},arr=[];
+ for(var k in v){v[k]._key=k;arr.unshift(v[k]);}
+ auctions=arr;save();render();
+});
+
+placeBid=function(i){
+ if(!session){alert("Login first, approved clients only");show("authPage");return;}
+ if(session.role=="shop")return alert("Shops cannot bid");
+ var a=auctions[i],cur=Number(a.current||a.start),min=a.current?cur+10:cur;
+ var bid=parseFloat(prompt("Bid minimum R"+min,min));
+ if(!bid||bid<min)return alert("Minimum R"+min);
+ db.ref("auctions/"+a._key).transaction(function(x){
+  if(!x)return x;
+  var c=Number(x.current||x.start),m=x.current?c+10:c;
+  if(bid<m)return;
+  x.current=bid;x.bidder=session.name;x.bidderPhone=session.phone;
+  return x;
+ },function(err,done){
+  alert(done?"✅ You are highest bidder R"+bid:"Someone bid higher, try again");
+ });
+};
+
+addAuction=function(){
+ var item=el("aItem").value.trim(),start=parseFloat(el("aStart").value);
+ if(!item||!start)return alert("Enter item and price");
+ db.ref("auctions").push({item:item,shop:el("aShop").value,start:start,current:parseFloat(el("aCurrent").value)||0,desc:""});
+ alert("Auction published live");show("auctionPage");
+};
+
+updateBid=function(i){
+ var b=parseFloat(prompt("Highest bid"));
+ if(b)db.ref("auctions/"+auctions[i]._key+"/current").set(b);
+};
+deleteAuction=function(i){
+ if(confirm("Delete auction?"))db.ref("auctions/"+auctions[i]._key).remove();
+};
+</script>
