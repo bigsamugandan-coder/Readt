@@ -34,7 +34,7 @@ button.red{background:#dc2626}
 button.black{background:#111}
 button.purple{background:#7c3aed}
 button.blue{background:#1877f2}
-nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #eee}
+nav{position:sticky;bottom:0;background:#fff;display:flex;justify-content:space-around;padding:12px;border-top:1px solid #eee;z-index:50}
 nav button{border:0;background:none;font-size:14px;cursor:pointer}
 .hidden{display:none}
 small{color:#666}
@@ -49,7 +49,7 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
 #logoPreview{width:90px;height:90px;border-radius:16px;object-fit:cover;display:none;margin:8px 0}
 .aiBox{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:16px;padding:14px;margin:10px 0;line-height:1.6;white-space:pre-wrap}
 .btnRow{display:flex;gap:8px}
-.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-14px -14px 12px;padding:0}
+.gallery{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:-14px -14px 12px}
 .gallery img{width:100%;min-width:100%;height:260px;object-fit:cover;scroll-snap-align:start;background:#e5e7eb}
 .photoCount{font-size:12px;color:#666;margin:-6px 0 10px}
 .previewRow{display:flex;gap:8px;overflow-x:auto;margin:8px 0}
@@ -57,6 +57,20 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
 .previewItem img{width:90px;height:90px;border-radius:12px;object-fit:cover}
 .previewItem button{position:absolute;top:4px;right:4px;width:26px;height:26px;border:0;border-radius:50%;background:#dc2626;color:#fff;font-weight:bold;cursor:pointer}
 .adminThumb{width:54px;height:54px;border-radius:10px;object-fit:cover}
+#chatBtn{position:fixed;left:14px;bottom:78px;z-index:999;background:#25d366;color:#fff;border:0;border-radius:999px;padding:13px 16px;font-size:16px;font-weight:bold;box-shadow:0 4px 14px #0004;cursor:pointer}
+#chatPanel{position:fixed;left:14px;bottom:138px;z-index:999;width:min(340px,calc(100vw - 28px));background:#fff;border-radius:18px;box-shadow:0 8px 30px #0005;overflow:hidden;display:none}
+#chatPanel.open{display:block}
+.chatHead{background:#075e54;color:#fff;padding:14px}
+.chatHead b{font-size:17px}
+.chatBody{padding:12px;max-height:300px;overflow-y:auto;background:#ece5dd}
+.chatMsg{background:#fff;border-radius:12px;padding:10px;margin:8px 0;line-height:1.5;white-space:pre-wrap}
+.chatMsg.me{background:#dcf8c6;margin-left:40px}
+.chatQuick{display:flex;gap:6px;flex-wrap:wrap;padding:10px;background:#fff}
+.chatQuick button{border:1px solid #16a34a;color:#16a34a;background:#fff;border-radius:999px;padding:8px 10px;cursor:pointer}
+.chatInputRow{display:flex;gap:6px;padding:10px;background:#fff;border-top:1px solid #eee}
+.chatInputRow input{margin:0}
+.chatInputRow button{background:#25d366;color:#fff;border:0;border-radius:12px;padding:0 14px;font-weight:bold;cursor:pointer}
+#waAdminBtn{display:block;text-align:center;background:#25d366;color:#fff;text-decoration:none;font-weight:bold;padding:13px;margin:10px;border-radius:12px}
 </style>
 </head>
 <body>
@@ -103,7 +117,7 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
     <div id="loginBox">
       <h3>🔐 Admin Login</h3>
       <label>Phone Number</label>
-      <input id="adminPhone" type="tel" inputmode="tel" placeholder="e.g. 078 931 3677">
+      <input id="adminPhone" type="tel" inputmode="tel" placeholder="Admin phone number">
       <label>PIN</label>
       <input id="pin" type="password" inputmode="numeric" placeholder="Enter PIN">
       <button class="add" onclick="login()">Login</button>
@@ -169,13 +183,36 @@ details summary{cursor:pointer;font-weight:bold;color:#16a34a;margin-top:10px}
   <button onclick="show('listPage')">📝 List (<span id="count">0</span>)</button>
 </nav>
 
+<button id="chatBtn" onclick="toggleChat()">💬 Chat</button>
+
+<div id="chatPanel">
+  <div class="chatHead">
+    <b>🤖 Leratong City Deals</b><br>
+    <small style="color:#d1fae5">AI assistant • Admin on WhatsApp</small>
+  </div>
+  <div class="chatBody" id="chatBody">
+    <div class="chatMsg">Sharp! 👋 Ask me for the cheapest deal, or tap below to talk to admin on WhatsApp.</div>
+  </div>
+  <div class="chatQuick">
+    <button onclick="quickChat('cheapest coke')">Cheapest Coke</button>
+    <button onclick="quickChat('basket R200')">Basket R200</button>
+    <button onclick="quickChat('best deal')">Best Deal</button>
+    <button onclick="quickChat('I want to post my shop deal')">Post My Deal</button>
+  </div>
+  <div class="chatInputRow">
+    <input id="chatInput" placeholder="Type message..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button onclick="sendChat()">Send</button>
+  </div>
+  <a id="waAdminBtn" href="#" target="_blank">📲 Talk to Admin on WhatsApp</a>
+</div>
+
 <script>
 const ADMIN_PHONE="0789313677";
 const ADMIN_PIN="199011";
-let uploadedLogo="";
-let uploadedDealPhotos=[];
-let editingShopIndex=-1;
+const ADMIN_WHATSAPP="27789313670";
+let uploadedLogo="",uploadedDealPhotos=[],editingShopIndex=-1;
 let secretTaps=0,secretTimer=null;
+let lastChatMessage="Hello Admin, I need help with Leratong City Deals";
 
 document.getElementById("secretHeader").addEventListener("click",function(){
  secretTaps++;clearTimeout(secretTimer);
@@ -221,10 +258,7 @@ function saveAll(){
   localStorage.setItem("lcdDeals",JSON.stringify(dealsData));
   localStorage.setItem("leratongList",JSON.stringify(myList));
   return true;
- }catch(e){
-  alert("Storage full. Delete old deals with photos or use fewer photos.");
-  return false;
- }
+ }catch(e){alert("Storage full. Delete old deals with photos or use fewer photos.");return false;}
 }
 function discount(d){return d.was>d.price?Math.round((d.was-d.price)/d.was*100):0;}
 function dealBadge(d){
@@ -242,7 +276,6 @@ function matchesSearch(d,q){
  for(const key in SYNONYMS)if(q.includes(key)&&SYNONYMS[key].some(w=>text.includes(w)))return true;
  return q.split(" ").some(w=>w.length>2&&text.includes(w));
 }
-
 function resizeImage(file,maxSize,callback){
  const reader=new FileReader();
  reader.onload=e=>{
@@ -259,7 +292,6 @@ function resizeImage(file,maxSize,callback){
  };
  reader.readAsDataURL(file);
 }
-
 function previewLogo(event){
  const file=event.target.files[0];
  if(!file)return;
@@ -269,38 +301,26 @@ function previewLogo(event){
   p.src=data;p.style.display="block";
  });
 }
-
 function previewDealPhotos(event){
  const files=[...event.target.files];
  if(!files.length)return;
  const space=5-uploadedDealPhotos.length;
  if(space<=0)return alert("Maximum 5 photos per deal");
  if(files.length>space)alert("Only "+space+" more photo(s) allowed. Maximum is 5.");
-
  files.slice(0,space).forEach(file=>{
   resizeImage(file,700,data=>{
-   if(uploadedDealPhotos.length<5){
-    uploadedDealPhotos.push(data);
-    renderDealPhotoPreview();
-   }
+   if(uploadedDealPhotos.length<5){uploadedDealPhotos.push(data);renderDealPhotoPreview();}
   });
  });
  event.target.value="";
 }
 function renderDealPhotoPreview(){
  document.getElementById("dealPhotoPreview").innerHTML=uploadedDealPhotos.map((p,i)=>`
-  <div class="previewItem"><img src="${p}">
-  <button onclick="removeDealPhoto(${i})">×</button></div>`).join("");
+  <div class="previewItem"><img src="${p}"><button onclick="removeDealPhoto(${i})">×</button></div>`).join("");
  document.getElementById("dealPhotoCount").textContent=uploadedDealPhotos.length+" / 5 photos selected";
 }
-function removeDealPhoto(i){
- uploadedDealPhotos.splice(i,1);
- renderDealPhotoPreview();
-}
-function clearDealPhotos(){
- uploadedDealPhotos=[];
- renderDealPhotoPreview();
-}
+function removeDealPhoto(i){uploadedDealPhotos.splice(i,1);renderDealPhotoPreview();}
+function clearDealPhotos(){uploadedDealPhotos=[];renderDealPhotoPreview();}
 
 function renderChips(){
  const names=["All",...shopsData.map(s=>s.name)];
@@ -331,7 +351,6 @@ function dealCard(d,cheapest){
   <small><s>R${Number(d.was).toFixed(2)}</s> Save R${(d.was-d.price).toFixed(2)}</small></div>
  </div><br><button class="add small" onclick='addToList(${JSON.stringify(cleanDeal)})'>+ Add to List</button></div>`;
 }
-
 function render(){
  renderChips();
  const q=document.getElementById("search").value.toLowerCase().trim();
@@ -342,7 +361,6 @@ function render(){
  document.getElementById("deals").innerHTML=items.length
   ?items.map((d,i)=>dealCard(d,i===0&&q)).join("")
   :"<p>No deals found. Try cold drink, meat or snack.</p>";
-
  document.getElementById("shopList").innerHTML=shopsData.map(s=>`
   <div class="card">
    <div class="shopHead">${shopLogoHtml(s)}
@@ -362,11 +380,17 @@ function render(){
   </div>`).join("");
  renderList();renderAdmin();
 }
-
 function askAI(){
  const q=document.getElementById("aiQuestion").value.toLowerCase().trim();
  const box=document.getElementById("aiAnswer");
  if(!q){box.textContent="Ask me e.g. cheapest coke, or basket R200";return;}
+ box.textContent=aiReply(q);
+}
+function aiReply(q){
+ q=q.toLowerCase();
+ if(q.includes("post")||q.includes("advertise")||q.includes("my shop")){
+  return "Sharp! To post your shop deal, tap Talk to Admin on WhatsApp in the green Chat button. Send shop name, item, price and up to 5 photos.";
+ }
  const moneyMatch=q.match(/r?\s?(\d+)/);
  const budget=moneyMatch?parseFloat(moneyMatch[1]):null;
  if(q.includes("basket")||q.includes("groceries")){
@@ -374,21 +398,19 @@ function askAI(){
   [...dealsData].sort((a,b)=>discount(b)-discount(a)).forEach(d=>{
    if(total+Number(d.price)<=limit&&!picked.some(p=>p.item===d.item)){picked.push(d);total+=Number(d.price);}
   });
-  box.textContent=`🧺 AI Basket under R${limit}:\n\n`+
+  return `🧺 AI Basket under R${limit}:\n`+
    picked.map(d=>`• ${d.item} (${d.shop}) R${Number(d.price).toFixed(2)}`).join("\n")+
-   `\n\nTotal: R${total.toFixed(2)}\nYou save: R${picked.reduce((s,d)=>s+(d.was-d.price),0).toFixed(2)}`;
-  return;
+   `\nTotal: R${total.toFixed(2)}\nYou save: R${picked.reduce((s,d)=>s+(d.was-d.price),0).toFixed(2)}`;
  }
  if(q.includes("best")||q.includes("hot")){
   const d=[...dealsData].sort((a,b)=>discount(b)-discount(a))[0];
-  box.textContent=`🔥 Best deal today:\n${d.item} at ${d.shop} for R${Number(d.price).toFixed(2)}\nWas R${Number(d.was).toFixed(2)}, you save ${discount(d)}%. Ends ${d.ends}.`;
-  return;
+  return `🔥 Best deal today:\n${d.item} at ${d.shop} for R${Number(d.price).toFixed(2)}\nWas R${Number(d.was).toFixed(2)}, you save ${discount(d)}%. Ends ${d.ends}.`;
  }
  let results=dealsData.filter(d=>matchesSearch(d,q)).sort((a,b)=>a.price-b.price);
  if(budget&&(q.includes("under")||q.includes("below")))results=results.filter(d=>d.price<=budget);
- if(!results.length){box.textContent="I found no deal for that. Try coke, chicken, chips, custard or basket R200.";return;}
+ if(!results.length)return "I can help with cheapest coke, chicken, chips, basket R200, or posting your shop deal. For other help, talk to admin on WhatsApp.";
  const best=results[0];
- box.textContent=`🤖 Cheapest is ${best.item} at ${best.shop}: R${Number(best.price).toFixed(2)} (was R${Number(best.was).toFixed(2)}, ${discount(best)}% off, ends ${best.ends}).\n\n`+
+ return `🤖 Cheapest is ${best.item} at ${best.shop}: R${Number(best.price).toFixed(2)} (was R${Number(best.was).toFixed(2)}, ${discount(best)}% off, ends ${best.ends}).\n`+
   results.map(d=>`• ${d.shop}: R${Number(d.price).toFixed(2)}`).join("\n");
 }
 function writePost(){
@@ -531,23 +553,18 @@ function addDeal(){
  const price=parseFloat(document.getElementById("dealPrice").value);
  const was=parseFloat(document.getElementById("dealWas").value)||price;
  if(!item||!price)return alert("Enter item and price");
-
  dealsData.unshift({
-  item:item,
-  shop:document.getElementById("dealShop").value,
+  item:item,shop:document.getElementById("dealShop").value,
   price:price,was:was,
   ends:document.getElementById("dealEnds").value.trim()||"Soon",
   photos:[...uploadedDealPhotos]
  });
-
- if(!saveAll()){
-  dealsData.shift();
-  return;
- }
+ if(!saveAll()){dealsData.shift();return;}
  render();
  ["dealItem","dealPrice","dealWas","dealEnds"].forEach(id=>document.getElementById(id).value="");
+ const count=dealsData[0].photos.length;
  clearDealPhotos();
- alert("Deal published with "+(dealsData[0].photos.length)+" photo(s)");
+ alert("Deal published with "+count+" photo(s)");
  show("home");
 }
 function deleteDeal(i){if(confirm("Delete this deal?")){dealsData.splice(i,1);saveAll();render();}}
@@ -569,7 +586,6 @@ function renderAdmin(){
    <div><b>${d.item}</b><br><span class="shop">${d.shop} • R${Number(d.price).toFixed(2)} • ${(d.photos||[]).length} photo(s)</span></div>
   </div>
   <button onclick="deleteDeal(${i})">Delete</button></div></div>`).join("");
-
  document.getElementById("adminShops").innerHTML=shopsData.map((s,i)=>`
   <div class="card">
    <div class="shopHead">${shopLogoHtml(s)}
@@ -585,9 +601,45 @@ function resetData(){
   clearShopForm();clearDealPhotos();saveAll();render();alert("Reset done");
  }
 }
+
+/* WHATSAPP AI CHAT */
+function updateWhatsAppLink(){
+ document.getElementById("waAdminBtn").href=
+  "https://wa.me/"+ADMIN_WHATSAPP+"?text="+encodeURIComponent(lastChatMessage);
+}
+function toggleChat(){
+ document.getElementById("chatPanel").classList.toggle("open");
+ updateWhatsAppLink();
+}
+function addChat(text,me){
+ const div=document.createElement("div");
+ div.className="chatMsg"+(me?" me":"");
+ div.textContent=text;
+ const body=document.getElementById("chatBody");
+ body.appendChild(div);
+ body.scrollTop=body.scrollHeight;
+}
+function sendChat(){
+ const input=document.getElementById("chatInput");
+ const text=input.value.trim();
+ if(!text)return;
+ addChat(text,true);
+ lastChatMessage="Hello Admin, "+text;
+ updateWhatsAppLink();
+ input.value="";
+ setTimeout(()=>addChat(aiReply(text),false),400);
+}
+function quickChat(text){
+ addChat(text,true);
+ lastChatMessage="Hello Admin, "+text;
+ updateWhatsAppLink();
+ setTimeout(()=>addChat(aiReply(text),false),400);
+}
+
 document.getElementById("search").addEventListener("input",render);
 render();
 renderDealPhotoPreview();
+updateWhatsAppLink();
 </script>
 </body>
 </html>
