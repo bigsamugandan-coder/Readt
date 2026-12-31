@@ -1,8 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leratong City Deals</title>
 <style>
 *{box-sizing:border-box;font-family:Arial}
@@ -12,327 +10,207 @@ header h1{margin:0}.wrap{max-width:520px;margin:auto;padding:14px}
 input,select,textarea{width:100%;padding:13px;margin:8px 0;border-radius:12px;border:1px solid #67e8f9;background:#0a0a28;color:#fff;font-size:16px}
 select option{color:#111}
 .card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:14px;margin:10px 0}
-.price{font-size:24px;font-weight:bold;color:#67e8f9}
-.shop{color:#ddd6fe;font-size:13px}
+.price{font-size:24px;font-weight:bold;color:#67e8f9}.shop{color:#ddd6fe;font-size:13px}
 button.add{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);color:#fff;border:0;padding:13px;border-radius:12px;width:100%;margin:6px 0;font-size:16px;font-weight:bold}
-button.small{width:auto;padding:10px}
-button.green{background:#16a34a}button.red{background:#e11d48}
-button.gold{background:linear-gradient(135deg,#f59e0b,#ec4899)}
-button.black{background:#111827}
-button:disabled{opacity:.4}
+button.small{width:auto;padding:10px}button.green{background:#16a34a}button.red{background:#e11d48}
+button.gold{background:linear-gradient(135deg,#f59e0b,#ec4899)}button:disabled{opacity:.4}
 nav{position:sticky;bottom:0;background:#050019;display:flex;justify-content:space-around;padding:12px}
-nav button{background:none;border:0;color:#fff;font-weight:bold;font-size:12px}
-.hidden{display:none}
-.chips{display:flex;gap:8px;overflow:auto}
+nav button{background:none;border:0;color:#fff;font-weight:bold}
+.hidden{display:none}.chips{display:flex;gap:8px;overflow:auto}
 .chip{background:rgba(255,255,255,.15);color:#fff;border:1px solid #fff;border-radius:999px;padding:9px 13px;white-space:nowrap}
 .chip.active{background:#db2777}
 .banner{background:rgba(245,158,11,.25);border:1px solid #fbbf24;border-radius:16px;padding:15px;text-align:center;margin:10px 0}
 .bid{font-size:30px;color:#fde68a;font-weight:bold}
-.verified{background:#1877f2;color:#fff;border-radius:50%;padding:2px 6px;font-size:12px}
+.verified{background:#1877f2;border-radius:50%;padding:2px 6px;font-size:12px}
 #chatBtn{position:fixed;left:14px;bottom:75px;background:#25d366;color:#fff;border:0;border-radius:999px;padding:13px 16px;font-weight:bold;z-index:99}
 #chatPanel{position:fixed;left:14px;bottom:135px;width:320px;max-width:calc(100vw - 28px);background:#fff;color:#111;border-radius:16px;overflow:hidden;display:none;z-index:99}
-#chatPanel.open{display:block}
-.chatHead{background:#075e54;color:#fff;padding:13px}
+#chatPanel.open{display:block}.chatHead{background:#075e54;color:#fff;padding:13px}
 .chatBody{background:#ece5dd;padding:10px;max-height:250px;overflow:auto}
-.chatMsg{background:#fff;padding:10px;border-radius:10px;margin:7px 0}
-.chatMsg.me{background:#dcf8c6;margin-left:35px}
-</style>
-</head>
-<body>
+.chatMsg{background:#fff;padding:10px;border-radius:10px;margin:7px 0}.chatMsg.me{background:#dcf8c6;margin-left:35px}
+</style></head><body>
 <header><h1>🛒 Leratong City Deals</h1><p>Cheapest shop at Leratong City Mall, Kagiso</p><p id="userBar"></p></header>
 <div class="wrap">
-<section id="home">
-<input id="search" placeholder="Search Coke, meat, snack">
-<div class="chips" id="chips"></div>
-<div class="banner" id="banner1"></div>
-<h3>Today's Deals</h3><div id="deals"></div>
-<h3>Shops</h3><div id="shopList"></div>
-</section>
-<section id="auctionPage" class="hidden">
-<div class="banner" id="banner2"></div>
+<section id="home"><input id="search" placeholder="Search Coke, meat, snack">
+<div class="chips" id="chips"></div><div class="banner" id="banner1"></div>
+<h3>Today's Deals</h3><div id="deals"></div><h3>Shops</h3><div id="shopList"></div></section>
+
+<section id="auctionPage" class="hidden"><div class="banner" id="banner2"></div>
 <p>Thu & Sat 9am-6pm • Increase R10<br>Winner pays Admin, delivery on WhatsApp<br>Approved clients only bid</p>
-<div id="auctionList"></div>
-</section>
+<div id="auctionList"></div></section>
+
 <section id="authPage" class="hidden">
-<div id="authForms">
-<h3>🔐 Login</h3>
+<div id="authForms"><h3>🔐 Login</h3>
 <input id="loginPhone" type="tel" placeholder="Phone number">
 <input id="loginPin" type="password" inputmode="numeric" placeholder="PIN">
 <button class="add green" onclick="doLogin()">Login</button>
 <h3>📝 Register</h3>
 <select id="regRole" onchange="toggleShop()"><option value="client">Client - bid</option><option value="shop">Shop - post deals</option></select>
-<input id="regName" placeholder="Full name">
-<input id="regShop" class="hidden" placeholder="Shop name">
+<input id="regName" placeholder="Full name"><input id="regShop" class="hidden" placeholder="Shop name">
 <input id="regPhone" type="tel" placeholder="Phone number">
 <input id="regPin" type="password" inputmode="numeric" placeholder="Create PIN">
-<button class="add" onclick="doRegister()">Register - Admin must approve</button>
-</div>
-<div id="dashboard" class="hidden">
-<h3 id="dashTitle"></h3><p id="dashInfo"></p>
+<button class="add" onclick="doRegister()">Register - Admin must approve</button></div>
+<div id="dashboard" class="hidden"><h3 id="dashTitle"></h3><p id="dashInfo"></p>
 <div id="clientDash" class="hidden"><button class="add gold" onclick="show('auctionPage')">Go to Auction</button></div>
-<div id="shopDash" class="hidden">
-<h3>Submit Deal for Approval</h3>
+<div id="shopDash" class="hidden"><h3>Submit Deal</h3>
 <input id="subItem" placeholder="Item"><input id="subPrice" type="number" placeholder="Price">
 <input id="subWas" type="number" placeholder="Was price"><input id="subEnds" placeholder="Ends">
 <button class="add" onclick="submitDeal()">Send Deal to Admin</button>
-<h3>Submit Auction for Approval</h3>
-<input id="subAItem" placeholder="Auction item"><input id="subAPrice" type="number" placeholder="Starting price">
+<h3>Submit Auction</h3><input id="subAItem" placeholder="Auction item">
+<input id="subAPrice" type="number" placeholder="Starting price">
 <textarea id="subADesc" placeholder="Description"></textarea>
-<button class="add gold" onclick="submitAuction()">Send Auction to Admin</button>
-</div>
-<button class="add red" onclick="doLogout()">Logout</button>
-</div>
-</section>
-<section id="adminPage" class="hidden">
-<h3>👑 Admin</h3>
+<button class="add gold" onclick="submitAuction()">Send Auction to Admin</button></div>
+<button class="add red" onclick="doLogout()">Logout</button></div></section>
+
+<section id="adminPage" class="hidden"><h3>👑 Admin</h3>
 <h3>Pending People</h3><div id="pendingUsers"></div>
 <h3>Pending Deals / Auction</h3><div id="pendingPosts"></div>
 <h3>Approved Users</h3><div id="approvedUsers"></div>
-<h3>Add Auction</h3>
-<input id="aItem" placeholder="Item"><select id="aShop"></select>
-<input id="aStart" type="number" placeholder="Starting price">
-<input id="aCurrent" type="number" placeholder="Highest bid">
-<button class="add gold" onclick="addAuction()">Publish Auction</button>
-<div id="adminAuctions"></div>
-<h3>Add Shop</h3>
-<input id="sName" placeholder="Shop name">
+<h3>Add Auction</h3><input id="aItem" placeholder="Item"><select id="aShop"></select>
+<input id="aStart" type="number" placeholder="Starting price"><input id="aCurrent" type="number" placeholder="Highest bid">
+<button class="add gold" onclick="addAuction()">Publish Auction</button><div id="adminAuctions"></div>
+<h3>Add Shop</h3><input id="sName" placeholder="Shop name">
 <label><input id="sVerified" type="checkbox" style="width:auto"> Blue tick</label>
 <button class="add" onclick="addShop()">Add Shop</button>
-<h3>Add Deal</h3>
-<input id="dItem" placeholder="Item"><select id="dShop"></select>
+<h3>Add Deal</h3><input id="dItem" placeholder="Item"><select id="dShop"></select>
 <input id="dPrice" type="number" placeholder="Price"><input id="dWas" type="number" placeholder="Was">
-<input id="dEnds" placeholder="Ends">
-<button class="add" onclick="addDeal()">Publish Deal</button>
-<div id="adminDeals"></div>
-<button class="add red" onclick="doLogout()">Logout Admin</button>
-</section>
+<input id="dEnds" placeholder="Ends"><button class="add" onclick="addDeal()">Publish Deal</button>
+<div id="adminDeals"></div><button class="add red" onclick="doLogout()">Logout Admin</button></section>
 </div>
-<nav>
-<button onclick="show('home')">🏠 Home</button>
+<nav><button onclick="show('home')">🏠 Home</button>
 <button onclick="show('auctionPage')">🔨 Auction</button>
-<button onclick="goLogin()">🔐 Login</button>
-</nav>
+<button onclick="goLogin()">🔐 Login</button></nav>
 <button id="chatBtn" onclick="toggleChat()">💬 Chat</button>
-<div id="chatPanel">
-<div class="chatHead"><b>Leratong City Deals</b></div>
+<div id="chatPanel"><div class="chatHead"><b>Leratong City Deals</b></div>
 <div class="chatBody" id="chatBody"><div class="chatMsg">Sharp! Ask cheapest coke or auction.</div></div>
 <div style="display:flex;gap:6px;padding:10px;background:#fff">
 <input id="chatInput" style="background:#fff;color:#111;margin:0" placeholder="Type...">
-<button onclick="sendChat()" style="background:#25d366;color:#fff;border:0;border-radius:10px;padding:0 14px">Send</button>
-</div>
-<a id="waBtn" target="_blank" style="display:block;background:#25d366;color:#fff;text-align:center;padding:13px;margin:10px;border-radius:12px;text-decoration:none;font-weight:bold">Talk to Admin on WhatsApp</a>
-</div>
+<button onclick="sendChat()" style="background:#25d366;color:#fff;border:0;border-radius:10px;padding:0 14px">Send</button></div>
+<a id="waBtn" target="_blank" style="display:block;background:#25d366;color:#fff;text-align:center;padding:13px;margin:10px;border-radius:12px;text-decoration:none;font-weight:bold">Talk to Admin on WhatsApp</a></div>
+
 <script>
-function auctionStatus(){
- var n=new Date(),d=n.getDay(),h=n.getHours();
- var open=(d==4||d==6)&&h>=9&&h<18;
- var next=open?"Closes today 6pm":((d==4||d==6)&&h<9?"Opens today 9am":(d==4||d==5?"Next Saturday 9am":"Next Thursday 9am"));
- return{open:open,next:next};
-}
-function placeBid(i){
- if(!session){alert("Login first, approved clients only");show("authPage");return;}
- if(session.role=="shop")return alert("Shops cannot bid");
- var a=auctions[i],cur=Number(a.current||a.start),min=a.current?cur+10:cur;
- var bid=parseFloat(prompt("Bid minimum R"+min,min));
- if(!bid||bid<min)return alert("Minimum R"+min);
- window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("AUCTION BID\n"+a.item+"\n"+a.shop+"\nBid R"+bid+"\n"+session.name+" "+session.phone));
-}
-function addAuction(){
- var item=el("aItem").value.trim(),start=parseFloat(el("aStart").value);
- if(!item||!start)return alert("Enter item and price");
- auctions.unshift({item:item,shop:el("aShop").value,start:start,current:parseFloat(el("aCurrent").value)||0,desc:""});
- save();render();show("auctionPage");
-}
+var ADMIN_PHONE="0789313677",ADMIN_PIN="199011",WA="27789313670";
+var shopFilter="All",lastChat="Hello Admin";
+function el(id){return document.getElementById(id);}
+function cleanPhone(p){p=(p||"").replace(/\D/g,"");if(p.length==11&&p.indexOf("27")==0)p="0"+p.substring(2);return p;}
+var shops=[{name:"Boxer",verified:false},{name:"Shoprite",verified:false},{name:"Pick n Pay",verified:false},{name:"Steers",verified:false}];
+var deals=[
+{item:"Coca-Cola 2 x 2L",shop:"Boxer",price:49,was:64,ends:"3 Jan"},
+{item:"Coca-Cola 2 x 2L",shop:"Shoprite",price:50,was:62,ends:"3 Jan"},
+{item:"Ultra Mel Custard 1kg",shop:"Shoprite",price:22.99,was:32.99,ends:"3 Jan"},
+{item:"Simba Chips 3 x 120g",shop:"Boxer",price:50,was:66,ends:"3 Jan"},
+{item:"Frozen Chicken 5kg",shop:"Shoprite",price:199.99,was:249.99,ends:"3 Jan"}];
+var auctions=JSON.parse(localStorage.getItem("lcdAuctions")||"[]");
+var users=JSON.parse(localStorage.getItem("lcdUsers")||"[]");
+var pending=JSON.parse(localStorage.getItem("lcdPending")||"[]");
+var session=JSON.parse(localStorage.getItem("lcdSession")||"null");
+try{var s1=JSON.parse(localStorage.getItem("lcdShops")||"null");if(s1&&s1.length)shops=s1;
+var s2=JSON.parse(localStorage.getItem("lcdDeals")||"null");if(s2&&s2.length)deals=s2;}catch(e){}
+function save(){localStorage.setItem("lcdShops",JSON.stringify(shops));localStorage.setItem("lcdDeals",JSON.stringify(deals));
+localStorage.setItem("lcdAuctions",JSON.stringify(auctions));localStorage.setItem("lcdUsers",JSON.stringify(users));
+localStorage.setItem("lcdPending",JSON.stringify(pending));localStorage.setItem("lcdSession",JSON.stringify(session));}
+function show(id){var p=["home","auctionPage","authPage","adminPage"];
+for(var i=0;i<p.length;i++)el(p[i]).classList.toggle("hidden",p[i]!=id);window.scrollTo(0,0);render();}
+function goLogin(){show(session&&session.role=="admin"?"adminPage":"authPage");}
+function toggleShop(){el("regShop").classList.toggle("hidden",el("regRole").value!="shop");}
+function doRegister(){var role=el("regRole").value,name=el("regName").value.trim(),shop=el("regShop").value.trim();
+var phone=cleanPhone(el("regPhone").value),pin=el("regPin").value.trim();
+if(!name||phone.length<10||pin.length<4)return alert("Enter name, phone, PIN");
+if(role=="shop"&&!shop)return alert("Enter shop name");
+for(var i=0;i<users.length;i++)if(users[i].phone==phone)return alert("Already registered");
+users.push({name:name,shopName:shop,phone:phone,pin:pin,role:role,status:"pending"});save();
+alert("Registered, wait Admin approval");
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("Approve me "+name+" "+role+" "+shop+" "+phone));}
+function doLogin(){var phone=cleanPhone(el("loginPhone").value),pin=el("loginPin").value.trim();
+if(phone==ADMIN_PHONE&&pin==ADMIN_PIN){session={name:"Admin",phone:phone,role:"admin"};save();show("adminPage");return;}
+for(var i=0;i<users.length;i++)if(users[i].phone==phone&&users[i].pin==pin){
+if(users[i].status!="approved")return alert("Not approved yet");
+session={name:users[i].name,phone:phone,role:users[i].role,shopName:users[i].shopName};
+save();show("authPage");alert("Welcome "+session.name);return;}
+alert("Wrong phone or PIN");}
+function doLogout(){session=null;save();show("home");}
+function approveUser(i){users[i].status="approved";
+if(users[i].role=="shop"){var f=false;for(var j=0;j<shops.length;j++)if(shops[j].name==users[i].shopName)f=true;
+if(!f)shops.push({name:users[i].shopName,verified:false});}save();render();alert("Approved");}
+function rejectUser(i){users.splice(i,1);save();render();}
+function approvePost(i){var p=pending[i];
+if(p.type=="deal")deals.unshift({item:p.item,shop:p.shop,price:p.price,was:p.was,ends:p.ends});
+if(p.type=="auction")auctions.unshift({item:p.item,shop:p.shop,start:p.price,current:0,desc:p.desc});
+pending.splice(i,1);save();render();alert("Published");}
+function rejectPost(i){pending.splice(i,1);save();render();}
+function submitDeal(){var item=el("subItem").value.trim(),price=parseFloat(el("subPrice").value);
+if(!item||!price)return alert("Item and price");
+pending.unshift({type:"deal",item:item,shop:session.shopName,price:price,was:parseFloat(el("subWas").value)||price,ends:el("subEnds").value||"Soon",by:session.name,phone:session.phone});
+save();alert("Sent to Admin");}
+function submitAuction(){var item=el("subAItem").value.trim(),price=parseFloat(el("subAPrice").value);
+if(!item||!price)return alert("Item and price");
+pending.unshift({type:"auction",item:item,shop:session.shopName,price:price,desc:el("subADesc").value,by:session.name,phone:session.phone});
+save();alert("Sent to Admin");}
+function auctionStatus(){var n=new Date(),d=n.getDay(),h=n.getHours();
+var open=(d==4||d==6)&&h>=9&&h<18;
+var next=open?"Closes today 6pm":((d==4||d==6)&&h<9?"Opens today 9am":(d==4||d==5?"Next Saturday 9am":"Next Thursday 9am"));
+return{open:open,next:next};}
+function placeBid(i){if(!session){alert("Login first");show("authPage");return;}
+if(session.role=="shop")return alert("Shops cannot bid");
+var a=auctions[i],cur=Number(a.current||a.start),min=a.current?cur+10:cur;
+var bid=parseFloat(prompt("Bid minimum R"+min,min));if(!bid||bid<min)return alert("Minimum R"+min);
+window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("AUCTION BID\n"+a.item+"\n"+a.shop+"\nBid R"+bid+"\n"+session.name+" "+session.phone));}
+function addAuction(){var item=el("aItem").value.trim(),start=parseFloat(el("aStart").value);
+if(!item||!start)return alert("Enter item and price");
+auctions.unshift({item:item,shop:el("aShop").value,start:start,current:parseFloat(el("aCurrent").value)||0,desc:""});
+save();render();show("auctionPage");}
 function updateBid(i){var b=parseFloat(prompt("Highest bid"));if(b){auctions[i].current=b;save();render();}}
 function deleteAuction(i){auctions.splice(i,1);save();render();}
-function addShop(){
- var n=el("sName").value.trim();if(!n)return alert("Shop name");
- shops.push({name:n,verified:el("sVerified").checked});save();render();alert("Shop added");
-}
-function addDeal(){
- var item=el("dItem").value.trim(),price=parseFloat(el("dPrice").value);
- if(!item||!price)return alert("Item and price");
- deals.unshift({item:item,shop:el("dShop").value,price:price,was:parseFloat(el("dWas").value)||price,ends:el("dEnds").value||"Soon"});
- save();render();show("home");
-}
+function addShop(){var n=el("sName").value.trim();if(!n)return alert("Shop name");
+shops.push({name:n,verified:el("sVerified").checked});save();render();alert("Shop added");}
+function addDeal(){var item=el("dItem").value.trim(),price=parseFloat(el("dPrice").value);
+if(!item||!price)return alert("Item and price");
+deals.unshift({item:item,shop:el("dShop").value,price:price,was:parseFloat(el("dWas").value)||price,ends:el("dEnds").value||"Soon"});
+save();render();show("home");}
 function deleteDeal(i){deals.splice(i,1);save();render();}
 function setShop(s){shopFilter=s;render();}
 function findShop(n){for(var i=0;i<shops.length;i++)if(shops[i].name==n)return shops[i];return{};}
-function render(){
- el("userBar").textContent=session?session.name+" ("+session.role+")":"Not logged in";
- var i,h="",names=["All"];
- for(i=0;i<shops.length;i++)names.push(shops[i].name);
- for(i=0;i<names.length;i++)h+='<button class="chip '+(names[i]==shopFilter?'active':'')+'" onclick="setShop(\''+names[i]+'\')">'+names[i]+'</button>';
- el("chips").innerHTML=h;
- var opts="";for(i=0;i<shops.length;i++)opts+="<option>"+shops[i].name+"</option>";
- el("aShop").innerHTML=opts;el("dShop").innerHTML=opts;
- var s=auctionStatus();
- var banner="<h2>🔨 AUCTION</h2><b>"+(s.open?"OPEN NOW":"CLOSED")+"</b><p>Thu & Sat 9am-6pm<br>"+s.next+"</p>";
- el("banner1").innerHTML=banner;el("banner2").innerHTML=banner;
- h="";
- for(i=0;i<auctions.length;i++){
-  var a=auctions[i],cur=Number(a.current||a.start);
-  h+='<div class="card"><b>'+a.item+'</b><br><span class="shop">'+a.shop+'</span><p>Highest bid</p><div class="bid">R'+cur.toFixed(2)+'</div>';
-  h+='<button class="add gold" '+(s.open?'':'disabled')+' onclick="placeBid('+i+')">Place Bid</button></div>';
- }
- el("auctionList").innerHTML=h||"<p>No auction items yet</p>";
- var q=el("search").value.toLowerCase();
- h="";
- for(i=0;i<deals.length;i++){
-  var d=deals[i];
-  if(shopFilter!="All"&&d.shop!=shopFilter)continue;
-  if(q&&(d.item+" "+d.shop).toLowerCase().indexOf(q)<0&&!(q.indexOf("drink")>-1&&d.item.indexOf("Coca")>-1))continue;
-  h+='<div class="card"><b>'+d.item+'</b><br><span class="shop">'+d.shop+(findShop(d.shop).verified?' <span class="verified">✓</span>':'')+' Ends '+d.ends+'</span><div class="price">R'+Number(d.price).toFixed(2)+'</div><small>Was R'+Number(d.was).toFixed(2)+'</small></div>';
- }
- el("deals").innerHTML=h||"<p>No deals</p>";
- h="";
- for(i=0;i<shops.length;i++)h+='<div class="card"><b>'+shops[i].name+'</b>'+(shops[i].verified?' <span class="verified">✓</span>':'')+'</div>';
- el("shopList").innerHTML=h;
- el("authForms").classList.toggle("hidden",!!session);
- el("dashboard").classList.toggle("hidden",!session||session.role=="admin");
- if(session&&session.role!="admin"){
-  el("dashTitle").textContent="Welcome "+session.name;
-  el("dashInfo").textContent=session.role+" "+(session.shopName||"");
-  el("clientDash").classList.toggle("hidden",session.role!="client");
-  el("shopDash").classList.toggle("hidden",session.role!="shop");
- }
- if(session&&session.role=="admin"){
-  h="";for(i=0;i<users.length;i++)if(users[i].status=="pending")
-   h+='<div class="card"><b>'+users[i].name+'</b> '+users[i].role+' '+(users[i].shopName||"")+'<br>'+users[i].phone+'<br><button class="add small green" onclick="approveUser('+i+')">Approve</button> <button class="add small red" onclick="rejectUser('+i+')">Reject</button></div>';
-  el("pendingUsers").innerHTML=h||"<p>None</p>";
-  h="";for(i=0;i<pending.length;i++)
-   h+='<div class="card"><b>'+pending[i].type+': '+pending[i].item+'</b><br>'+pending[i].shop+' R'+pending[i].price+'<br><button class="add small green" onclick="approvePost('+i+')">Approve</button> <button class="add small red" onclick="rejectPost('+i+')">Reject</button></div>';
-  el("pendingPosts").innerHTML=h||"<p>None</p>";
-  h="";for(i=0;i<users.length;i++)if(users[i].status=="approved")
-   h+='<div class="card">'+users[i].name+' '+users[i].role+' '+users[i].phone+'</div>';
-  el("approvedUsers").innerHTML=h||"<p>None</p>";
-  h="";for(i=0;i<auctions.length;i++)
-   h+='<div class="card">'+auctions[i].item+' <button onclick="updateBid('+i+')">Update Bid</button> <button onclick="deleteAuction('+i+')">Delete</button></div>';
-  el("adminAuctions").innerHTML=h;
-  h="";for(i=0;i<deals.length;i++)
-   h+='<div class="card">'+deals[i].item+' <button onclick="deleteDeal('+i+')">Delete</button></div>';
-  el("adminDeals").innerHTML=h;
- }
- el("waBtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent(lastChat);
-}
+function render(){el("userBar").textContent=session?session.name+" ("+session.role+")":"Not logged in";
+var i,h="",names=["All"];for(i=0;i<shops.length;i++)names.push(shops[i].name);
+for(i=0;i<names.length;i++)h+='<button class="chip '+(names[i]==shopFilter?'active':'')+'" onclick="setShop(\''+names[i]+'\')">'+names[i]+'</button>';
+el("chips").innerHTML=h;var opts="";for(i=0;i<shops.length;i++)opts+="<option>"+shops[i].name+"</option>";
+el("aShop").innerHTML=opts;el("dShop").innerHTML=opts;
+var s=auctionStatus(),banner="<h2>🔨 AUCTION</h2><b>"+(s.open?"OPEN NOW":"CLOSED")+"</b><p>Thu & Sat 9am-6pm<br>"+s.next+"</p>";
+el("banner1").innerHTML=banner;el("banner2").innerHTML=banner;
+h="";for(i=0;i<auctions.length;i++){var a=auctions[i],cur=Number(a.current||a.start);
+h+='<div class="card"><b>'+a.item+'</b><br><span class="shop">'+a.shop+'</span><div class="bid">R'+cur.toFixed(2)+'</div>';
+h+='<button class="add gold" '+(s.open?'':'disabled')+' onclick="placeBid('+i+')">Place Bid</button></div>';}
+el("auctionList").innerHTML=h||"<p>No auction items yet</p>";
+var q=el("search").value.toLowerCase();h="";
+for(i=0;i<deals.length;i++){var d=deals[i];
+if(shopFilter!="All"&&d.shop!=shopFilter)continue;
+if(q&&(d.item+" "+d.shop).toLowerCase().indexOf(q)<0)continue;
+h+='<div class="card"><b>'+d.item+'</b><br><span class="shop">'+d.shop+(findShop(d.shop).verified?' <span class="verified">✓</span>':'')+' Ends '+d.ends+'</span><div class="price">R'+Number(d.price).toFixed(2)+'</div><small>Was R'+Number(d.was).toFixed(2)+'</small></div>';}
+el("deals").innerHTML=h||"<p>No deals</p>";
+h="";for(i=0;i<shops.length;i++)h+='<div class="card"><b>'+shops[i].name+'</b>'+(shops[i].verified?' <span class="verified">✓</span>':'')+'</div>';
+el("shopList").innerHTML=h;
+el("authForms").classList.toggle("hidden",!!session);
+el("dashboard").classList.toggle("hidden",!session||session.role=="admin");
+if(session&&session.role!="admin"){el("dashTitle").textContent="Welcome "+session.name;
+el("dashInfo").textContent=session.role+" "+(session.shopName||"");
+el("clientDash").classList.toggle("hidden",session.role!="client");
+el("shopDash").classList.toggle("hidden",session.role!="shop");}
+if(session&&session.role=="admin"){
+h="";for(i=0;i<users.length;i++)if(users[i].status=="pending")
+h+='<div class="card"><b>'+users[i].name+'</b> '+users[i].role+'<br>'+users[i].phone+'<br><button class="add small green" onclick="approveUser('+i+')">Approve</button> <button class="add small red" onclick="rejectUser('+i+')">Reject</button></div>';
+el("pendingUsers").innerHTML=h||"<p>None</p>";
+h="";for(i=0;i<pending.length;i++)
+h+='<div class="card"><b>'+pending[i].type+': '+pending[i].item+'</b><br>'+pending[i].shop+' R'+pending[i].price+'<br><button class="add small green" onclick="approvePost('+i+')">Approve</button> <button class="add small red" onclick="rejectPost('+i+')">Reject</button></div>';
+el("pendingPosts").innerHTML=h||"<p>None</p>";
+h="";for(i=0;i<users.length;i++)if(users[i].status=="approved")h+='<div class="card">'+users[i].name+' '+users[i].role+'</div>';
+el("approvedUsers").innerHTML=h||"<p>None</p>";
+h="";for(i=0;i<auctions.length;i++)h+='<div class="card">'+auctions[i].item+' <button onclick="updateBid('+i+')">Update Bid</button> <button onclick="deleteAuction('+i+')">Delete</button></div>';
+el("adminAuctions").innerHTML=h;
+h="";for(i=0;i<deals.length;i++)h+='<div class="card">'+deals[i].item+' <button onclick="deleteDeal('+i+')">Delete</button></div>';
+el("adminDeals").innerHTML=h;}
+el("waBtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent(lastChat);}
 function toggleChat(){el("chatPanel").classList.toggle("open");}
-function sendChat(){
- var t=el("chatInput").value.trim();if(!t)return;
- el("chatBody").innerHTML+='<div class="chatMsg me">'+t+'</div>';
- lastChat="Hello Admin, "+t;el("chatInput").value="";
- var reply=t.toLowerCase().indexOf("auction")>-1?"Auction Thu & Sat 9am-6pm. Approved clients bid.":"Cheapest Coke is Boxer R49.";
- el("chatBody").innerHTML+='<div class="chatMsg">'+reply+'</div>';
- render();
-}
-el("search").addEventListener("input",render);
-render();
-</script>
-</body>
-</html>
-<script>
-function auctionStatus(){
- var n=new Date(),d=n.getDay(),h=n.getHours();
- var open=(d==4||d==6)&&h>=9&&h<18;
- var next=open?"Closes today 6pm":((d==4||d==6)&&h<9?"Opens today 9am":(d==4||d==5?"Next Saturday 9am":"Next Thursday 9am"));
- return{open:open,next:next};
-}
-function placeBid(i){
- if(!session){alert("Login first, approved clients only");show("authPage");return;}
- if(session.role=="shop")return alert("Shops cannot bid");
- var a=auctions[i],cur=Number(a.current||a.start),min=a.current?cur+10:cur;
- var bid=parseFloat(prompt("Bid minimum R"+min,min));
- if(!bid||bid<min)return alert("Minimum R"+min);
- window.open("https://wa.me/"+WA+"?text="+encodeURIComponent("AUCTION BID\n"+a.item+"\n"+a.shop+"\nBid R"+bid+"\n"+session.name+" "+session.phone));
-}
-function addAuction(){
- var item=el("aItem").value.trim(),start=parseFloat(el("aStart").value);
- if(!item||!start)return alert("Enter item and price");
- auctions.unshift({item:item,shop:el("aShop").value,start:start,current:parseFloat(el("aCurrent").value)||0,desc:""});
- save();render();show("auctionPage");
-}
-function updateBid(i){var b=parseFloat(prompt("Highest bid"));if(b){auctions[i].current=b;save();render();}}
-function deleteAuction(i){auctions.splice(i,1);save();render();}
-function addShop(){
- var n=el("sName").value.trim();if(!n)return alert("Shop name");
- shops.push({name:n,verified:el("sVerified").checked});save();render();alert("Shop added");
-}
-function addDeal(){
- var item=el("dItem").value.trim(),price=parseFloat(el("dPrice").value);
- if(!item||!price)return alert("Item and price");
- deals.unshift({item:item,shop:el("dShop").value,price:price,was:parseFloat(el("dWas").value)||price,ends:el("dEnds").value||"Soon"});
- save();render();show("home");
-}
-function deleteDeal(i){deals.splice(i,1);save();render();}
-function setShop(s){shopFilter=s;render();}
-function findShop(n){for(var i=0;i<shops.length;i++)if(shops[i].name==n)return shops[i];return{};}
-function render(){
- el("userBar").textContent=session?session.name+" ("+session.role+")":"Not logged in";
- var i,h="",names=["All"];
- for(i=0;i<shops.length;i++)names.push(shops[i].name);
- for(i=0;i<names.length;i++)h+='<button class="chip '+(names[i]==shopFilter?'active':'')+'" onclick="setShop(\''+names[i]+'\')">'+names[i]+'</button>';
- el("chips").innerHTML=h;
- var opts="";for(i=0;i<shops.length;i++)opts+="<option>"+shops[i].name+"</option>";
- el("aShop").innerHTML=opts;el("dShop").innerHTML=opts;
- var s=auctionStatus();
- var banner="<h2>🔨 AUCTION</h2><b>"+(s.open?"OPEN NOW":"CLOSED")+"</b><p>Thu & Sat 9am-6pm<br>"+s.next+"</p>";
- el("banner1").innerHTML=banner;el("banner2").innerHTML=banner;
- h="";
- for(i=0;i<auctions.length;i++){
-  var a=auctions[i],cur=Number(a.current||a.start);
-  h+='<div class="card"><b>'+a.item+'</b><br><span class="shop">'+a.shop+'</span><p>Highest bid</p><div class="bid">R'+cur.toFixed(2)+'</div>';
-  h+='<button class="add gold" '+(s.open?'':'disabled')+' onclick="placeBid('+i+')">Place Bid</button></div>';
- }
- el("auctionList").innerHTML=h||"<p>No auction items yet</p>";
- var q=el("search").value.toLowerCase();
- h="";
- for(i=0;i<deals.length;i++){
-  var d=deals[i];
-  if(shopFilter!="All"&&d.shop!=shopFilter)continue;
-  if(q&&(d.item+" "+d.shop).toLowerCase().indexOf(q)<0)continue;
-  h+='<div class="card"><b>'+d.item+'</b><br><span class="shop">'+d.shop+(findShop(d.shop).verified?' <span class="verified">✓</span>':'')+' Ends '+d.ends+'</span><div class="price">R'+Number(d.price).toFixed(2)+'</div><small>Was R'+Number(d.was).toFixed(2)+'</small></div>';
- }
- el("deals").innerHTML=h||"<p>No deals</p>";
- h="";
- for(i=0;i<shops.length;i++)h+='<div class="card"><b>'+shops[i].name+'</b>'+(shops[i].verified?' <span class="verified">✓</span>':'')+'</div>';
- el("shopList").innerHTML=h;
- el("authForms").classList.toggle("hidden",!!session);
- el("dashboard").classList.toggle("hidden",!session||session.role=="admin");
- if(session&&session.role!="admin"){
-  el("dashTitle").textContent="Welcome "+session.name;
-  el("dashInfo").textContent=session.role+" "+(session.shopName||"");
-  el("clientDash").classList.toggle("hidden",session.role!="client");
-  el("shopDash").classList.toggle("hidden",session.role!="shop");
- }
- if(session&&session.role=="admin"){
-  h="";for(i=0;i<users.length;i++)if(users[i].status=="pending")
-   h+='<div class="card"><b>'+users[i].name+'</b> '+users[i].role+' '+(users[i].shopName||"")+'<br>'+users[i].phone+'<br><button class="add small green" onclick="approveUser('+i+')">Approve</button> <button class="add small red" onclick="rejectUser('+i+')">Reject</button></div>';
-  el("pendingUsers").innerHTML=h||"<p>None</p>";
-  h="";for(i=0;i<pending.length;i++)
-   h+='<div class="card"><b>'+pending[i].type+': '+pending[i].item+'</b><br>'+pending[i].shop+' R'+pending[i].price+'<br><button class="add small green" onclick="approvePost('+i+')">Approve</button> <button class="add small red" onclick="rejectPost('+i+')">Reject</button></div>';
-  el("pendingPosts").innerHTML=h||"<p>None</p>";
-  h="";for(i=0;i<users.length;i++)if(users[i].status=="approved")
-   h+='<div class="card">'+users[i].name+' '+users[i].role+' '+users[i].phone+'</div>';
-  el("approvedUsers").innerHTML=h||"<p>None</p>";
-  h="";for(i=0;i<auctions.length;i++)
-   h+='<div class="card">'+auctions[i].item+' <button onclick="updateBid('+i+')">Update Bid</button> <button onclick="deleteAuction('+i+')">Delete</button></div>';
-  el("adminAuctions").innerHTML=h;
-  h="";for(i=0;i<deals.length;i++)
-   h+='<div class="card">'+deals[i].item+' <button onclick="deleteDeal('+i+')">Delete</button></div>';
-  el("adminDeals").innerHTML=h;
- }
- el("waBtn").href="https://wa.me/"+WA+"?text="+encodeURIComponent(lastChat);
-}
-function toggleChat(){el("chatPanel").classList.toggle("open");}
-function sendChat(){
- var t=el("chatInput").value.trim();if(!t)return;
- el("chatBody").innerHTML+='<div class="chatMsg me">'+t+'</div>';
- lastChat="Hello Admin, "+t;el("chatInput").value="";
- var reply=t.toLowerCase().indexOf("auction")>-1?"Auction Thu & Sat 9am-6pm.":"Cheapest Coke is Boxer R49.";
- el("chatBody").innerHTML+='<div class="chatMsg">'+reply+'</div>';
- render();
-}
-el("search").addEventListener("input",render);
-render();
-</script>
-</body>
-</html>
+function sendChat(){var t=el("chatInput").value.trim();if(!t)return;
+el("chatBody").innerHTML+='<div class="chatMsg me">'+t+'</div>';lastChat="Hello Admin, "+t;el("chatInput").value="";
+el("chatBody").innerHTML+='<div class="chatMsg">'+(t.toLowerCase().indexOf("auction")>-1?"Auction Thu & Sat 9am-6pm.":"Cheapest Coke Boxer R49.")+'</div>';render();}
+el("search").addEventListener("input",render);render();
+</script></body></html>
