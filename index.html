@@ -3,21 +3,18 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Leratong Area Deals</title>
 <style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;color:#fff;min-height:100vh;background:linear-gradient(160deg,#030014,#12002f 45%,#001827);background-attachment:fixed}
-header{background:linear-gradient(135deg,rgba(124,58,237,.92),rgba(219,39,119,.88),rgba(8,145,178,.9));padding:22px 18px;cursor:pointer}
-header h1{margin:0;font-size:27px}header p{margin:5px 0 0}.wrap{max-width:520px;margin:auto;padding:14px 14px 90px}
-input,select,textarea{width:100%;padding:13px;border:1px solid rgba(165,243,252,.45);border-radius:12px;font-size:16px;margin:8px 0;background:rgba(10,10,40,.78);color:#fff}
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;color:#fff;min-height:100vh;background:linear-gradient(160deg,#030014,#12002f 45%,#001827)}
+header{background:linear-gradient(135deg,#7c3aed,#db2777,#0891b2);padding:22px 18px;cursor:pointer}header h1{margin:0;font-size:27px}header p{margin:5px 0 0}
+.wrap{max-width:520px;margin:auto;padding:14px 14px 90px}input,select,textarea{width:100%;padding:13px;border:1px solid #a5f3fc73;border-radius:12px;font-size:16px;margin:8px 0;background:#0a0a28;color:#fff}
 select option{color:#111}.chips{display:flex;gap:8px;overflow:auto;padding:6px 0}.chip{border:1px solid #fff4;padding:9px 14px;border-radius:999px;background:#fff2;color:#fff;white-space:nowrap}
-.chip.active{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4)}
-.card{background:rgba(255,255,255,.1);border:1px solid #fff3;border-radius:18px;padding:14px;margin:10px 0}
-.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.price{font-size:23px;font-weight:bold;color:#67e8f9}
-.shop{font-size:13px;color:#ddd6fe}.badge{background:#fbbf2433;color:#fde68a;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:bold}
+.chip.active{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4)}.card{background:#ffffff1a;border:1px solid #fff3;border-radius:18px;padding:14px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.price{font-size:23px;font-weight:bold;color:#67e8f9}.shop{font-size:13px;color:#ddd6fe}
+.badge{background:#fbbf2433;color:#fde68a;padding:4px 8px;border-radius:999px;font-size:12px;font-weight:bold}
 button.add{background:linear-gradient(135deg,#ec4899,#8b5cf6,#06b6d4);color:#fff;border:0;padding:12px;border-radius:12px;width:100%;margin:6px 0;font-size:16px;font-weight:bold}
-button.red{background:#e11d48}button.black{background:#111827}button.small{width:auto;padding:10px 14px}
-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(5,0,25,.92);display:flex;justify-content:space-around;padding:12px;z-index:50}
-nav button{border:0;background:none;color:#fff;font-weight:bold}.hidden{display:none}small{color:#c4b5fd}
-footer{text-align:center;padding:20px;color:#c4b5fd;font-size:12px}.gallery{display:flex;overflow-x:auto;margin:-14px -14px 12px}
-.gallery img{width:100%;min-width:100%;height:260px;object-fit:cover}.aiBox{background:#4c1d9573;border-radius:16px;padding:14px;white-space:pre-wrap}
+button.red{background:#e11d48}nav{position:fixed;bottom:0;left:0;right:0;background:#050019eb;display:flex;justify-content:space-around;padding:12px;z-index:50}
+nav button{border:0;background:none;color:#fff;font-weight:bold}.hidden{display:none}small{color:#c4b5fd}footer{text-align:center;padding:20px;color:#c4b5fd;font-size:12px}
+.gallery{display:flex;overflow-x:auto;margin:-14px -14px 12px}.gallery img{width:100%;min-width:100%;height:260px;object-fit:cover}
+.aiBox{background:#4c1d9573;border-radius:16px;padding:14px;white-space:pre-wrap;line-height:1.6}
 #chatBtn{position:fixed;left:14px;bottom:78px;z-index:99;background:linear-gradient(135deg,#22c55e,#06b6d4);color:#fff;border:0;border-radius:999px;padding:13px 16px;font-weight:bold}
 .verified{background:#1877f2;border-radius:50%;padding:1px 6px;font-size:12px}
 </style></head><body>
@@ -25,7 +22,91 @@ footer{text-align:center;padding:20px;color:#c4b5fd;font-size:12px}.gallery{disp
 <div class="wrap">
 <section id="home"><input id="search" placeholder="Search Coke, meat, snack..." oninput="render()"><div class="chips" id="chips"></div>
 <h3>🔥 Top Deals</h3><div id="aiTop"></div><h3>Today's Deals</h3><div id="deals"></div><h3>Shops</h3><div id="shopList"></div></section>
-
-<section id="auctionPage" class="hidden"><h3>🔨 Live Auctions</h3><p>Login not needed to view. Tap Place Bid, highest bid updates live for everyone.</p><div id="auctions"></div></section>
-
-<section id="aiPage" class="hidden"><h3>🤖 AI Assistant</
+<section id="auctionPage" class="hidden"><h3>🔨 Live Auctions</h3><p>Highest bid updates live for everyone.</p><div id="auctions"></div></section>
+<section id="aiPage" class="hidden"><h3>🤖 AI Assistant</h3><input id="aiQuestion" placeholder="cheapest coke / basket R200 / best deal">
+<button class="add" onclick="askAI()">Ask AI</button><div id="aiAnswer" class="aiBox">Sharp! Ask me for the cheapest deal.</div></section>
+<section id="listPage" class="hidden"><h3>My Shopping List</h3><div id="myList"></div><h3 id="total"></h3>
+<button class="add" onclick="shareList()">Share on WhatsApp</button><button class="add red" onclick="myList=[];save();render()">Clear List</button></section>
+<section id="adminPage" class="hidden"><div id="loginBox"><h3>🔐 Admin Login</h3>
+<input id="adminPhone" placeholder="Admin phone"><input id="pin" type="password" placeholder="PIN"><button class="add" onclick="login()">Login</button></div>
+<div id="adminBox" class="hidden"><h3>➕ Add Shop</h3><input id="shopName" placeholder="Shop name">
+<select id="shopCategory"><option>Grocery</option><option>Food</option><option>Salon</option><option>Pharmacy</option><option>Clothing</option><option>Butchery</option><option>Other</option></select>
+<label><input type="checkbox" id="shopVerified" style="width:auto"> Verified Shop ✔</label>
+<input id="shopAbout" placeholder="About / location / hours"><button class="add" onclick="addShop()">Add Shop</button>
+<h3>➕ Add Deal</h3><input id="dealItem" placeholder="Item"><select id="dealShop"></select>
+<input id="dealPrice" type="number" placeholder="Price"><input id="dealWas" type="number" placeholder="Was price"><input id="dealEnds" placeholder="Ends">
+<label>Photos up to 5</label><input type="file" accept="image/*" multiple onchange="loadPhotos(event)">
+<button class="add" onclick="addDeal()">Publish Deal</button>
+<h3>🔨 Add Auction</h3><input id="aItem" placeholder="Auction item"><select id="aShop"></select>
+<input id="aStart" type="number" placeholder="Starting price"><button class="add" onclick="addAuction()">Publish Auction Live</button>
+<h3>Manage Deals</h3><div id="adminDeals"></div><h3>Manage Shops</h3><div id="adminShops"></div>
+<button class="add red" onclick="location.reload()">Logout</button></div></section>
+<footer>Leratong Area Deals<br>Independent shopper page. Not affiliated with Leratong City Mall.<br>Prices can change in-store.</footer></div>
+<nav><button onclick="show('home')">🏠 Home</button><button onclick="show('auctionPage')">🔨 Auction</button><button onclick="show('aiPage')">🤖 AI</button><button onclick="show('listPage')">📝 List (<span id="listCount">0</span>)</button></nav>
+<button id="chatBtn" onclick="window.open('https://wa.me/27789313670?text=Hello%20Admin%2C%20I%20need%20help%20with%20Leratong%20Area%20Deals')">💬 Chat Admin</button>
+<script>
+const ADMIN_PHONE="0789313677",ADMIN_PIN="199011";let db=null,auctions=[],photos=[],shopFilter="All",taps=0;
+let shopsData=JSON.parse(localStorage.getItem("ladShops")||"null")||[{name:"Boxer",category:"Grocery"},{name:"Shoprite",category:"Grocery"},{name:"Pick n Pay",category:"Grocery"},{name:"Steers",category:"Food"}];
+let dealsData=JSON.parse(localStorage.getItem("ladDeals")||"null")||[
+{item:"Coca-Cola 2 x 2L",shop:"Boxer",price:49,was:64,ends:"3 Jan",photos:[]},{item:"Coca-Cola 2 x 2L",shop:"Shoprite",price:50,was:62,ends:"3 Jan",photos:[]},
+{item:"Ultra Mel Custard 1kg",shop:"Shoprite",price:22.99,was:32.99,ends:"3 Jan",photos:[]},{item:"Simba Chips 3 x 120g",shop:"Boxer",price:50,was:66,ends:"3 Jan",photos:[]},
+{item:"Frozen Chicken Portions 5kg",shop:"Shoprite",price:199.99,was:249.99,ends:"3 Jan",photos:[]}];
+let myList=JSON.parse(localStorage.getItem("ladList")||"[]");
+const el=id=>document.getElementById(id),money=n=>"R"+Number(n).toFixed(2);
+function save(){try{localStorage.setItem("ladShops",JSON.stringify(shopsData));localStorage.setItem("ladDeals",JSON.stringify(dealsData));localStorage.setItem("ladList",JSON.stringify(myList));}catch(e){alert("Storage full, delete photo deals");}}
+function show(id){["home","auctionPage","aiPage","listPage","adminPage"].forEach(x=>el(x).classList.toggle("hidden",x!=id));window.scrollTo(0,0);}
+el("secretHeader").onclick=()=>{taps++;if(taps>=5){taps=0;show("adminPage");}setTimeout(()=>taps=0,2000);};
+function disc(d){return d.was>d.price?Math.round((d.was-d.price)/d.was*100):0;}
+function dealCard(d,i){return `<div class="card">${d.photos&&d.photos.length?`<div class="gallery">${d.photos.map(p=>`<img src="${p}">`).join("")}</div>`:""}
+<div class="row"><b>${d.item}</b><span class="badge">${disc(d)}% OFF</span></div><div class="shop">${d.shop} • Ends ${d.ends||""}</div>
+<div class="row"><span class="price">${money(d.price)}</span><s>${d.was?money(d.was):""}</s></div>
+<button class="add" onclick="myList.push(dealsData[${i}]);save();render();alert('Added to list')">➕ Add to List</button></div>`;}
+function render(){
+ el("chips").innerHTML=["All",...shopsData.map(s=>s.name)].map(s=>`<button class="chip ${s==shopFilter?'active':''}" onclick="shopFilter='${s.replace(/'/g,"")}';render()">${s}</button>`).join("");
+ let q=el("search").value.toLowerCase().replace("cold drink","coca").replace("meat","chicken").replace("snack","simba");
+ let list=dealsData.map((d,i)=>({...d,i})).filter(d=>(shopFilter=="All"||d.shop==shopFilter)&&(d.item+" "+d.shop).toLowerCase().includes(q));
+ el("deals").innerHTML=list.length?list.map(d=>dealCard(d,d.i)).join(""):"<div class='card'>No deals found</div>";
+ el("aiTop").innerHTML=[...dealsData].sort((a,b)=>disc(b)-disc(a)).slice(0,3).map(d=>dealCard(d,dealsData.indexOf(d))).join("");
+ el("shopList").innerHTML=shopsData.map(s=>`<div class="card"><b>${s.name}</b> ${s.verified?'<span class="verified">✓</span>':""}<div class="shop">${s.category||""} ${s.about||""}</div></div>`).join("");
+ el("dealShop").innerHTML=el("aShop").innerHTML=shopsData.map(s=>`<option>${s.name}</option>`).join("");
+ el("myList").innerHTML=myList.map((d,i)=>`<div class="card"><div class="row"><span>${d.item}<br><small>${d.shop}</small></span><b>${money(d.price)}</b></div><button class="add red" onclick="myList.splice(${i},1);save();render()">Remove</button></div>`).join("")||"<div class='card'>List empty</div>";
+ el("total").textContent="Total: "+money(myList.reduce((a,d)=>a+Number(d.price),0));el("listCount").textContent=myList.length;
+ el("adminDeals").innerHTML=dealsData.map((d,i)=>`<div class="card">${d.item} - ${money(d.price)}<button class="add red" onclick="dealsData.splice(${i},1);save();render()">Delete</button></div>`).join("");
+ el("adminShops").innerHTML=shopsData.map((s,i)=>`<div class="card">${s.name}<button class="add red" onclick="shopsData.splice(${i},1);save();render()">Delete</button></div>`).join("");
+ renderAuctions();}
+function renderAuctions(){el("auctions").innerHTML=auctions.length?auctions.map((a,i)=>`<div class="card"><div class="row"><b>${a.item}</b><span class="badge">LIVE</span></div>
+<div class="shop">${a.shop||""}</div><div class="row"><span>Current bid</span><span class="price">${money(a.current||a.start)}</span></div>
+<small>Highest: ${a.bidder||"No bids yet"} • Start ${money(a.start)}</small><button class="add" onclick="placeBid(${i})">🔨 Place Bid</button></div>`).join(""):"<div class='card'>No live auctions yet</div>";}
+function placeBid(i){if(!db)return alert("Auction loading, wait 5 seconds");let a=auctions[i],cur=Number(a.current||a.start),min=a.current?cur+10:cur;
+ let name=prompt("Your name");if(!name)return;let phone=prompt("Your WhatsApp number");if(!phone)return;
+ let bid=parseFloat(prompt("Bid minimum R"+min,min));if(!bid||bid<min)return alert("Minimum R"+min);
+ db.ref("auctions/"+a._key).once("value").then(s=>{let x=s.val(),c=Number(x.current||x.start),m=x.current?c+10:c;
+ if(bid<m)throw new Error("Someone bid higher. Minimum R"+m);
+ return db.ref("auctions/"+a._key).update({current:bid,bidder:name,bidderPhone:phone});})
+ .then(()=>alert("✅ You are highest bidder R"+bid)).catch(e=>alert(e.message));}
+function login(){if(el("adminPhone").value.trim()==ADMIN_PHONE&&el("pin").value==ADMIN_PIN){el("loginBox").classList.add("hidden");el("adminBox").classList.remove("hidden");}else alert("Wrong phone or PIN");}
+function addShop(){if(!el("shopName").value)return alert("Enter shop name");shopsData.push({name:el("shopName").value,category:el("shopCategory").value,verified:el("shopVerified").checked,about:el("shopAbout").value});save();render();alert("Shop added");}
+function loadPhotos(e){photos=[];[...e.target.files].slice(0,5).forEach(f=>{let r=new FileReader();r.onload=()=>{let img=new Image();img.onload=()=>{let c=document.createElement("canvas"),sc=Math.min(1,700/Math.max(img.width,img.height));c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);photos.push(c.toDataURL("image/jpeg",.75));};img.src=r.result;};r.readAsDataURL(f);});}
+function addDeal(){if(!el("dealItem").value||!el("dealPrice").value)return alert("Enter item and price");
+ dealsData.unshift({item:el("dealItem").value,shop:el("dealShop").value,price:+el("dealPrice").value,was:+el("dealWas").value||0,ends:el("dealEnds").value,photos:photos});photos=[];save();render();alert("Deal published");}
+function addAuction(){if(!db)return alert("Auction loading, wait 5 seconds");if(!el("aItem").value||!el("aStart").value)return alert("Enter item and starting price");
+ db.ref("auctions").push({item:el("aItem").value,shop:el("aShop").value,start:+el("aStart").value,current:0});alert("Auction live");show("auctionPage");}
+function askAI(){let q=el("aiQuestion").value.toLowerCase(),ans="";
+ if(q.includes("basket")){let budget=parseFloat(q.replace(/[^0-9.]/g,""))||200,total=0,items=[];
+  [...dealsData].sort((a,b)=>a.price-b.price).forEach(d=>{if(total+d.price<=budget){items.push(d);total+=d.price;}});
+  ans="Basket under R"+budget+":\n"+items.map(d=>"• "+d.item+" ("+d.shop+") "+money(d.price)).join("\n")+"\nTotal "+money(total);}
+ else{let word=q.replace("cheapest","").replace("best deal","").trim().replace("cold drink","coca").replace("meat","chicken");
+  let found=dealsData.filter(d=>(d.item+" "+d.shop).toLowerCase().includes(word)).sort((a,b)=>a.price-b.price);
+  if(q.includes("best"))found=[...dealsData].sort((a,b)=>disc(b)-disc(a));
+  ans=found.length?"Cheapest:\n"+found.slice(0,5).map(d=>"• "+d.item+" at "+d.shop+" "+money(d.price)+" ("+disc(d)+"% off)").join("\n"):"No deal found. Try cheapest coke.";}
+ el("aiAnswer").textContent=ans;}
+function shareList(){let t="My Leratong Area Deals list:\n"+myList.map(d=>d.item+" - "+d.shop+" "+money(d.price)).join("\n")+"\nTotal "+money(myList.reduce((a,d)=>a+Number(d.price),0));
+ window.open("https://wa.me/?text="+encodeURIComponent(t));}
+render();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+try{firebase.initializeApp({databaseURL:"https://leratongcitydeals-e5524-default-rtdb.firebaseio.com"});db=firebase.database();
+db.ref("auctions").on("value",s=>{let v=s.val()||{};auctions=Object.keys(v).map(k=>({...v[k],_key:k})).reverse();renderAuctions();});}catch(e){}
+</script></body></html>
